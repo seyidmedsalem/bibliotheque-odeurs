@@ -28,6 +28,24 @@ function FitView({ points, user }: { points: [number, number][]; user: [number, 
   return null;
 }
 
+/** Réessaie les tuiles qui n'ont pas pu se charger (coupure internet) et recharge tout au retour du réseau. */
+function TileRetry() {
+  const map = useMap();
+  useEffect(() => {
+    const redraw = () => map.eachLayer((l) => { if (l instanceof L.TileLayer) l.redraw(); });
+    let failed = false;
+    const onError = () => { failed = true; };
+    map.eachLayer((l) => { if (l instanceof L.TileLayer) l.on("tileerror", onError); });
+    map.on("layeradd", (e) => { if (e.layer instanceof L.TileLayer) e.layer.on("tileerror", onError); });
+    window.addEventListener("online", redraw);
+    const t = window.setInterval(() => {
+      if (failed && navigator.onLine) { failed = false; redraw(); }
+    }, 5000);
+    return () => { window.removeEventListener("online", redraw); window.clearInterval(t); };
+  }, [map]);
+  return null;
+}
+
 function ClickToPlace({ onPick }: { onPick: (lat: number, lon: number) => void }) {
   useMapEvents({ click: (e) => onPick(e.latlng.lat, e.latlng.lng) });
   return null;
@@ -187,6 +205,7 @@ export default function MapPage() {
             attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/">CARTO</a>' />
         )}
         <ZoomControl position="bottomright" />
+        <TileRetry />
         <FitView points={points} user={user} />
         {placing && <ClickToPlace onPick={(lat, lon) => setPick([lat, lon])} />}
 
