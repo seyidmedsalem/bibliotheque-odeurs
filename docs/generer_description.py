@@ -159,8 +159,7 @@ s += [Paragraph("5. Résultats actuels", h2),
                 "réelle, alertes, et tests automatiques qui passent. La précision mesurée sur les données simulées est très "
                 "élevée, car les odeurs simulées sont nettes ; avec de vrais capteurs, il faudra 30 à 50 échantillons par "
                 "odeur et elle sera plus basse. La prochaine étape est le montage du matériel et l'apprentissage de vraies "
-                "odeurs.", body),
-      Paragraph("<b>Code et documentation :</b> github.com/seyidmedsalem/bibliotheque-odeurs", small)]
+                "odeurs.", body)]
 
 doc.build(s, onFirstPage=footer, onLaterPages=footer)
 print("OK", OUT)
