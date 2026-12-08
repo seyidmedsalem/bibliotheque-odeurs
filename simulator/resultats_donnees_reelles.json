@@ -1,0 +1,48 @@
+{
+  "source": "UCI « Gas sensors for home activity monitoring » (Huerta et al., 2016)",
+  "enregistrements_apprentissage": 70,
+  "enregistrements_test": 30,
+  "fenetres_apprentissage": 3020,
+  "fenetres_test": 1200,
+  "precision_par_fenetre": 0.6642,
+  "precision_par_enregistrement": 0.6333,
+  "classes": [
+    "Fruit trop mûr",
+    "Vin",
+    "Air ambiant"
+  ],
+  "matrice_par_fenetre": [
+    [
+      94,
+      179,
+      127
+    ],
+    [
+      4,
+      383,
+      53
+    ],
+    [
+      0,
+      40,
+      320
+    ]
+  ],
+  "matrice_par_enregistrement": [
+    [
+      2,
+      5,
+      3
+    ],
+    [
+      0,
+      9,
+      2
+    ],
+    [
+      0,
+      1,
+      8
+    ]
+  ]
+}

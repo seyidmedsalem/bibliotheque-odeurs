@@ -61,6 +61,24 @@ Pages : **Direct** (odeur reconnue, probabilités, radar, courbes, détections s
 
 > La géolocalisation du navigateur ne fonctionne qu'en `https` ou sur `localhost`. Sur une adresse IP en `http`, place les appareils en cliquant sur la carte.
 
+## 1 ter. Simulation avec de vraies mesures
+
+Le simulateur peut rejouer de **vraies mesures** de nez électronique : le jeu de données public
+[UCI « Gas sensors for home activity monitoring »](https://archive.ics.uci.edu/dataset/362/gas+sensors+for+home+activity+monitoring)
+(Huerta et al., 2016, licence CC BY 4.0) : 100 enregistrements de 8 capteurs de gaz avec une banane, du vin ou l'air ambiant.
+
+```bash
+cd simulator
+mkdir -p donnees_uci   # y décompresser HT_Sensor_dataset.dat et HT_Sensor_metadata.dat (téléchargés depuis UCI)
+../backend/.venv/bin/python donnees_reelles.py evaluer      # précision sur 30 enregistrements jamais vus
+../backend/.venv/bin/python donnees_reelles.py apprendre    # apprend banane → « Fruit trop mûr », vin → « Vin » à l'app
+../backend/.venv/bin/python donnees_reelles.py rejouer --classe wine --vitesse 20   # rejoue un vrai enregistrement en direct
+```
+
+Résultat honnête (`simulator/resultats_donnees_reelles.json`) : **66 % par fenêtre, 63 % par enregistrement** (hasard : 33 %).
+Le vin (9/11) et l'air ambiant (8/9) sont bien reconnus ; la banane est souvent confondue avec le vin (2/10).
+Les vrais capteurs mettent environ 9 minutes à réagir : les échantillons sont pris à partir de ce moment.
+
 ## 2. Version complète avec Docker
 
 ```bash
