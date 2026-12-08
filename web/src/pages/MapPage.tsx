@@ -84,6 +84,20 @@ const DEMO_PLACES: { name: string; odor: string }[] = [
   { name: "Pressing", odor: "Produit chimique" },
   { name: "Atelier de peinture", odor: "Produit chimique" },
   { name: "Jardin public", odor: "Air ambiant" },
+  // Lieux ajoutés pour la démonstration
+  { name: "Dépôt de bouteilles de gaz", odor: "Fuite de gaz" },
+  { name: "Bouteille de gaz d'un restaurant", odor: "Fuite de gaz" },
+  { name: "Torréfacteur de café", odor: "Café" },
+  { name: "Salon de thé", odor: "Café" },
+  { name: "Restaurant", odor: "Pain brûlé" },
+  { name: "Four à pain du quartier", odor: "Pain brûlé" },
+  { name: "Poissonnerie", odor: "Poubelle" },
+  { name: "Décharge", odor: "Poubelle" },
+  { name: "Vendeur de bananes", odor: "Fruit trop mûr" },
+  { name: "Rayon fruits du supermarché", odor: "Fruit trop mûr" },
+  { name: "Garage automobile", odor: "Produit chimique" },
+  { name: "Laverie", odor: "Produit chimique" },
+  { name: "École", odor: "Air ambiant" },
 ];
 
 /** Petit générateur aléatoire reproductible (même graine = mêmes lieux). */
@@ -307,7 +321,7 @@ export default function MapPage() {
               <button className="ghost" onClick={startDemo}>Régénérer</button>
             </div>
             <div className="muted small">Lieux fictifs autour de la zone affichée. Ils ne sont pas enregistrés sur le serveur. Touchez un lieu sur la carte pour le détail.</div>
-            {[...demo].sort((a, b) => b.level - a.level).slice(0, 6).map((d) => {
+            {[...demo].sort((a, b) => b.level - a.level).slice(0, 8).map((d) => {
               const o = s.odors.find((x) => x.name === d.odor);
               return (
                 <button key={d.id} className="row between" style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}
