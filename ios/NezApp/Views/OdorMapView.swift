@@ -56,8 +56,7 @@ struct OdorMapView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack(alignment: .top) {
-                Map(position: $position, selection: $selection) {
+            Map(position: $position, selection: $selection) {
                     UserAnnotation()
                     ForEach(spots) { spot in
                         let top = store.odor(spot.counts.first?.odorId ?? nil)
@@ -66,7 +65,7 @@ struct OdorMapView: View {
                             .foregroundStyle(color.opacity(0.25))
                             .stroke(color.opacity(0.7), lineWidth: 1)
                         Annotation(spot.room ?? "", coordinate: spot.coordinate) {
-                            SpotBubble(spot: spot, selected: selection == spot.id)
+                            SpotBubble(spot: spot, icon: top?.icon ?? "❔", color: color, selected: selection == spot.id)
                         }
                         .tag(spot.id)
                     }
@@ -87,17 +86,23 @@ struct OdorMapView: View {
                     MapPitchToggle()
                     MapScaleView()
                 }
-                .ignoresSafeArea(edges: .top)
-
-                VStack(spacing: 10) {
-                    header
-                    if !unplaced.isEmpty && selection == nil { unplacedBanner }
-                    Spacer()
-                    if let id = selection, let spot = spots.first(where: { $0.id == id }) { detail(spot) } else { roomsCard }
+                // Les cartes réservent leur place : les boutons de la carte et le logo
+                // « Plans » se décalent au lieu d'être cachés, sur tous les iPhone.
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    VStack(spacing: 10) {
+                        header
+                        if !unplaced.isEmpty && selection == nil { unplacedBanner }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 4)
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 12)
-            }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    Group {
+                        if let id = selection, let spot = spots.first(where: { $0.id == id }) { detail(spot) } else { roomsCard }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+                }
             .task {
                 store.location.start()
                 await store.loadDetections(hours: hours)
@@ -230,15 +235,16 @@ struct OdorMapView: View {
 
 /// Bulle d'un lieu : odeur dominante + nombre de détections.
 struct SpotBubble: View {
-    @Environment(AppStore.self) private var store
+    // Pas de @Environment ici : le contenu d'une annotation de carte ne reçoit pas
+    // l'environnement de l'app (c'était la cause du plantage sur iPhone).
     let spot: OdorSpot
+    let icon: String
+    let color: Color
     let selected: Bool
 
     var body: some View {
-        let top = store.odor(spot.counts.first?.odorId ?? nil)
-        let color = Color(hex: top?.color ?? "#8A8494")
         ZStack(alignment: .topTrailing) {
-            Text(top?.icon ?? "❔").font(.system(size: selected ? 24 : 18))
+            Text(icon).font(.system(size: selected ? 24 : 18))
                 .padding(selected ? 9 : 7)
                 .background(Circle().fill(Color(.systemBackground)))
                 .overlay(Circle().stroke(color, lineWidth: 2))
