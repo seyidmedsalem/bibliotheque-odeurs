@@ -26,6 +26,12 @@ async def demo_stop(request: Request):
     return await request.app.state.demo.stop()
 
 
+@router.get("/predictions/latest")
+def latest_predictions(request: Request):
+    """Dernière odeur vue par chaque nez (utilisé par le widget iPhone et Siri)."""
+    return request.app.state.hub.processor.last_predictions()
+
+
 @router.get("/results")
 def results():
     """Résultats de simulator/donnees_reelles.py evaluer (jeu de données UCI réel)."""

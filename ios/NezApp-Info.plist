@@ -17,5 +17,8 @@
 	<string>Votre position sert à placer vos nez électroniques et leurs odeurs sur la carte olfactive réelle.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>L'application se connecte au serveur du nez électronique sur votre réseau local.</string>
+	<!-- Groupe du trousseau partagé (le préfixe d'équipe est ajouté à la compilation) -->
+	<key>NezKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)com.seyidcheikh.nez.shared</string>
 </dict>
 </plist>

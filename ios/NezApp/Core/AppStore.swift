@@ -1,8 +1,10 @@
+import AppIntents
 import AudioToolbox
 import CoreLocation
 import Foundation
 import Observation
 import UIKit
+import WidgetKit
 
 /// État global de l'application : données du serveur + flux temps réel.
 @Observable
@@ -28,7 +30,9 @@ final class AppStore {
     var detections: [Detection] = []
     var stats: Stats?
     var modelInfo: ModelInfo?
-    var selectedDeviceId: String? { didSet { if selectedDeviceId != oldValue { updateLiveActivity() } } }
+    var selectedDeviceId: String? {
+        didSet { if selectedDeviceId != oldValue { updateLiveActivity(); shareWithWidget(force: true) } }
+    }
 
     // Temps réel
     var predictions: [String: Prediction] = [:]
@@ -127,6 +131,9 @@ final class AppStore {
         api.token = nil
         UserDefaults.standard.removeObject(forKey: "token")
         liveActivity.end()
+        NezShared.connection = nil
+        NezShared.snapshot = nil
+        WidgetCenter.shared.reloadAllTimelines()
         devices = []; odors = []; alerts = []; detections = []; predictions = [:]; readings = [:]
     }
 
@@ -147,6 +154,8 @@ final class AppStore {
         async let dm: () = loadDemo()
         _ = await (d, o, a, s, m, det, h, dm)
         if let device = selectedDevice, readings[device.id] == nil { await loadHistory(device.id) }
+        shareWithWidget(force: true)
+        NezShortcuts.updateAppShortcutParameters()  // Siri apprend les noms des pièces
     }
 
     // MARK: - Chargements
@@ -276,6 +285,28 @@ final class AppStore {
         await loadAlerts()
     }
 
+    // MARK: - Widget et Siri
+
+    private var lastWidgetReload = Date.distantPast
+
+    /// Écrit l'état actuel dans l'espace partagé et réveille le widget si une odeur a changé.
+    func shareWithWidget(force: Bool = false) {
+        guard let token, isLoggedIn else { return }
+        NezShared.connection = .init(server: serverURL, token: token, deviceId: selectedDevice?.id)
+        let noses = devices.map { d -> NezShared.Nose in
+            let p = predictions[d.id]
+            return .init(id: d.id, name: d.name, room: d.room, online: d.online, label: p?.label, icon: p?.icon,
+                         colorHex: p?.color, confidence: p?.confidence, level: p?.alertLevel, ts: p?.ts)
+        }
+        NezShared.snapshot = .init(noses: noses, selectedId: selectedDevice?.id, fetchedAt: Date())
+        // Pas plus d'un réveil toutes les 5 s (et au moins un par minute pour le pourcentage).
+        let since = Date().timeIntervalSince(lastWidgetReload)
+        if (force && since >= 5) || since >= 60 {
+            lastWidgetReload = Date()
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
     // MARK: - Dynamic Island
 
     /// Affiche l'odeur de l'appareil sélectionné (et l'étape de la démo) dans la Dynamic Island.
@@ -313,8 +344,10 @@ final class AppStore {
             if !devices.contains(where: { $0.id == e.deviceId }) { Task { await loadDevices() } }
         case "prediction":
             if let p = try? dec.decode(Prediction.self, from: data) {
+                let before = predictions[p.deviceId]
                 predictions[p.deviceId] = p
                 if p.deviceId == selectedDevice?.id { updateLiveActivity() }
+                shareWithWidget(force: before?.label != p.label || before?.alertLevel != p.alertLevel)
             }
         case "detection":
             if let e = try? dec.decode(DetectionEvent.self, from: data) {
@@ -340,7 +373,14 @@ final class AppStore {
         case "calibrated":
             Task { await loadDevices() }
         case "demo":
-            if let e = try? dec.decode(DemoEvent.self, from: data) { demo = e.demo; updateLiveActivity() }
+            if let e = try? dec.decode(DemoEvent.self, from: data) {
+                // Démo lancée d'ailleurs (Siri, web) : on suit automatiquement le nez de démonstration.
+                if e.demo.running, demo?.running != true, devices.contains(where: { $0.id == e.demo.deviceId }) {
+                    selectedDeviceId = e.demo.deviceId
+                }
+                demo = e.demo
+                updateLiveActivity()
+            }
         default:
             break
         }

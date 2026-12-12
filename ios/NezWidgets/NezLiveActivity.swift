@@ -5,6 +5,7 @@ import WidgetKit
 @main
 struct NezWidgetsBundle: WidgetBundle {
     var body: some Widget {
+        NezHomeWidget()
         NezLiveActivity()
     }
 }

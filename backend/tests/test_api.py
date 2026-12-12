@@ -102,6 +102,7 @@ def test_odor_crud(client):
 
 
 def test_results_and_demo(client):
+    assert isinstance(client.get("/api/predictions/latest").json(), list)
     r = client.get("/api/results")
     assert r.status_code == 200
     res = r.json()
