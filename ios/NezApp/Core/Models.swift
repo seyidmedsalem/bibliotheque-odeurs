@@ -150,6 +150,24 @@ struct Prediction: Codable, Hashable {
     let probabilities: [Probability]
     let fingerprint: [String: Double]
     let ts: Date
+    var explanation: Explanation?
+}
+
+/// « Pourquoi cette odeur ? » : explication calculée par le serveur pour chaque prédiction.
+struct Explanation: Codable, Hashable {
+    struct Signal: Codable, Hashable {
+        let channel: String
+        let label: String
+        let change: Double
+        let learned: Double?
+        let agrees: Bool
+    }
+    struct RunnerUp: Codable, Hashable { let label: String; let p: Double }
+    let summary: String
+    let reason: String?
+    let similarity: Double?
+    let runnerUp: RunnerUp?
+    let signals: [Signal]
 }
 
 struct ReadingEvent: Codable {

@@ -42,7 +42,13 @@ export type Health = { status: string; mqtt_connected: boolean; model_trained: b
 export type Prediction = {
   device_id: string; odor_id: number | null; label: string; confidence: number; color: string; icon: string;
   alert_level: string; probabilities: { odor_id: number; label: string; color: string; p: number }[];
-  fingerprint: Record<string, number>; ts: string;
+  fingerprint: Record<string, number>; ts: string; explanation?: Explanation;
+};
+/** « Pourquoi cette odeur ? » : explication calculée par le serveur pour chaque prédiction. */
+export type Explanation = {
+  summary: string; reason: string | null; similarity: number | null;
+  runner_up: { label: string; p: number } | null;
+  signals: { channel: string; label: string; change: number; learned: number | null; agrees: boolean }[];
 };
 export type Reading = { ts: string; data: Record<string, number> };
 export type DemoStep = { odor: string; duration: number; title: string; text: string };

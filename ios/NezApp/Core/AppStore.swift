@@ -28,7 +28,7 @@ final class AppStore {
     var detections: [Detection] = []
     var stats: Stats?
     var modelInfo: ModelInfo?
-    var selectedDeviceId: String?
+    var selectedDeviceId: String? { didSet { if selectedDeviceId != oldValue { updateLiveActivity() } } }
 
     // Temps réel
     var predictions: [String: Prediction] = [:]
@@ -53,6 +53,13 @@ final class AppStore {
         }
     }
     private var lastFollowSent: CLLocation?
+
+    /// Dynamic Island + écran verrouillé.
+    let liveActivity = LiveActivityController()
+    var liveActivityEnabled: Bool {
+        get { liveActivity.enabled }
+        set { liveActivity.enabled = newValue; if newValue { updateLiveActivity() } }
+    }
 
     private let api = APIClient(baseURL: URL(string: "http://localhost:8000")!)
     private let socket = LiveSocket()
@@ -119,6 +126,7 @@ final class AppStore {
         token = nil
         api.token = nil
         UserDefaults.standard.removeObject(forKey: "token")
+        liveActivity.end()
         devices = []; odors = []; alerts = []; detections = []; predictions = [:]; readings = [:]
     }
 
@@ -268,6 +276,22 @@ final class AppStore {
         await loadAlerts()
     }
 
+    // MARK: - Dynamic Island
+
+    /// Affiche l'odeur de l'appareil sélectionné (et l'étape de la démo) dans la Dynamic Island.
+    func updateLiveActivity() {
+        guard isLoggedIn, let device = selectedDevice, let p = predictions[device.id] else { return }
+        var demoTitle: String?
+        var progress: Double?
+        if let d = demo, d.running, d.deviceId == device.id, d.steps.indices.contains(d.step) {
+            demoTitle = "Démo · \(d.steps[d.step].title)"
+            progress = Double(d.elapsed) / Double(max(d.total, 1))
+        }
+        liveActivity.show(.init(label: p.label, icon: p.icon, colorHex: p.color, confidence: p.confidence,
+                                level: p.alertLevel, place: device.room ?? device.name,
+                                demoTitle: demoTitle, demoProgress: progress))
+    }
+
     // MARK: - Événements temps réel
 
     private func upsert(_ d: Device) {
@@ -288,7 +312,10 @@ final class AppStore {
             warming[e.deviceId] = e.warming
             if !devices.contains(where: { $0.id == e.deviceId }) { Task { await loadDevices() } }
         case "prediction":
-            if let p = try? dec.decode(Prediction.self, from: data) { predictions[p.deviceId] = p }
+            if let p = try? dec.decode(Prediction.self, from: data) {
+                predictions[p.deviceId] = p
+                if p.deviceId == selectedDevice?.id { updateLiveActivity() }
+            }
         case "detection":
             if let e = try? dec.decode(DetectionEvent.self, from: data) {
                 detections.insert(e.detection, at: 0)
@@ -313,7 +340,7 @@ final class AppStore {
         case "calibrated":
             Task { await loadDevices() }
         case "demo":
-            if let e = try? dec.decode(DemoEvent.self, from: data) { demo = e.demo }
+            if let e = try? dec.decode(DemoEvent.self, from: data) { demo = e.demo; updateLiveActivity() }
         default:
             break
         }

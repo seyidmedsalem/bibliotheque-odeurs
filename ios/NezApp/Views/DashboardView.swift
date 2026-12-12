@@ -21,6 +21,7 @@ struct DashboardView: View {
                     List {
                         nowSection
                         if let p = prediction, !p.probabilities.isEmpty { probabilitiesSection(p) }
+                        if let e = prediction?.explanation { WhySection(explanation: e, color: color) }
                         sensorsSection
                         todaySection
                     }

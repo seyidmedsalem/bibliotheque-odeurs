@@ -31,6 +31,12 @@ struct SettingsView: View {
                 } footer: {
                     Text("Touchez un nez pour le renommer, lui donner une pièce, le placer sur la carte ou le calibrer.")
                 }
+                Section {
+                    Toggle("Afficher dans la Dynamic Island", isOn: Binding(
+                        get: { store.liveActivityEnabled }, set: { store.liveActivityEnabled = $0 }))
+                } footer: {
+                    Text("L'odeur du nez sélectionné s'affiche en haut de l'écran et sur l'écran verrouillé, en rouge en cas de danger.")
+                }
                 Section("Serveur") {
                     LabeledContent("Adresse", value: store.serverURL)
                     LabeledContent("Temps réel", value: store.liveConnected ? "Connecté" : "Déconnecté")

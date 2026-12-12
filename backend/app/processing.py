@@ -17,7 +17,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .config import settings
-from .features import channel_means, clean_reading, compute_features
+from .explain import explain
+from .features import GAS_CHANNELS, channel_means, clean_reading, compute_features
 from .ml import OdorModel
 from .models import Alert, Detection, Device, Measurement, Odor, TrainingSample, TrainingSession
 from .schemas import AlertOut, DetectionOut, DeviceOut, SessionOut
@@ -49,6 +50,23 @@ class Processor:
         self.model = model
         self.states: Dict[str, DeviceState] = {}
         self._lock = threading.Lock()
+        self._learned_key: Optional[str] = None
+        self._learned: Dict[int, Dict[str, float]] = {}
+
+    def _learned_fingerprints(self, db: Session) -> Dict[int, Dict[str, float]]:
+        """Empreinte moyenne apprise pour chaque odeur (recalculée seulement quand le modèle change)."""
+        key = str(self.model.meta.get("trained_at"))
+        if key != self._learned_key:
+            sums: Dict[int, Dict[str, float]] = {}
+            counts: Dict[int, int] = {}
+            for odor_id, fp in db.execute(select(TrainingSample.odor_id, TrainingSample.fingerprint)).all():
+                acc = sums.setdefault(odor_id, {ch: 0.0 for ch in GAS_CHANNELS})
+                for ch in GAS_CHANNELS:
+                    acc[ch] += float((fp or {}).get(ch, 0.0))
+                counts[odor_id] = counts.get(odor_id, 0) + 1
+            self._learned = {oid: {ch: v / counts[oid] for ch, v in acc.items()} for oid, acc in sums.items()}
+            self._learned_key = key
+        return self._learned
 
     def state(self, device_id: str) -> DeviceState:
         if device_id not in self.states:
@@ -204,6 +222,9 @@ class Processor:
             "probabilities": probabilities, "fingerprint": fingerprint,
             "ts": datetime.now(timezone.utc).isoformat(),
         }
+        event["explanation"] = explain(
+            fingerprint, probabilities, event["label"], odor is not None, conf, settings.confidence_threshold,
+            self._learned_fingerprints(db), {o.id: o.is_air for o in odors.values()})
         st.last_prediction = event
         events.append(event)
         mqtt_out.append((f"nose/{dev.id}/prediction", {k: event[k] for k in ("label", "confidence", "color", "alert_level")}))

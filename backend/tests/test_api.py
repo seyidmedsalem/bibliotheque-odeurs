@@ -113,3 +113,18 @@ def test_results_and_demo(client):
     assert sum(step["duration"] for step in status["steps"]) == status["total"] == 120
     assert any(step["odor"] == "Fuite de gaz" for step in status["steps"])
     assert client.post("/api/demo/stop").json()["running"] is False
+
+
+def test_explanation():
+    from app.explain import explain
+
+    probs = [{"odor_id": 6, "label": "Fuite de gaz", "p": 0.87}, {"odor_id": 1, "label": "Air ambiant", "p": 0.06}]
+    learned = {6: {"mq4": 5.9, "bme688_gas": -0.15}, 1: {}}
+    e = explain({"mq4": 6.0, "bme688_gas": -0.14, "sgp41_voc": 0.01}, probs, "Fuite de gaz", True, 0.87, 0.7,
+                learned, {6: False, 1: True})
+    assert e["signals"][0]["channel"] == "mq4" and e["signals"][0]["agrees"]
+    assert "MQ-4" in e["summary"] and "600 %" in e["summary"]
+    assert e["similarity"] > 0.99 and e["reason"] is None
+
+    unsure = explain({"mq4": 2.0}, probs, "Odeur inconnue", False, 0.54, 0.7, learned, {6: False, 1: True})
+    assert "70 %" in unsure["reason"] and "Air ambiant" in unsure["reason"]

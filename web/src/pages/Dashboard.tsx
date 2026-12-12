@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CHANNELS, parseDate, relative } from "../api";
+import { CHANNELS, parseDate, relative, type Explanation } from "../api";
 import {
   ConfidenceRing, DevicePicker, Empty, GlowBackground, GlowDot, Kicker, LevelBadge, OdorIcon, PageHeader,
   ProbabilityBar, Radar, StatTile,
@@ -70,6 +70,8 @@ export default function Dashboard() {
             </div>
           </div>
 
+          {p?.explanation && <WhyCard e={p.explanation} color={color} />}
+
           <div className="grid grid-3">
             <StatTile value={s.stats?.detections_day ?? 0} label="détections sur 24 h" color="var(--gold)" />
             <StatTile value={s.unread} label="alertes non lues" color={s.unread ? "var(--ember)" : "var(--mint)"} />
@@ -132,5 +134,49 @@ export default function Dashboard() {
         </div>
       )}
     </>
+  );
+}
+
+const signed = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(0)} %`;
+
+/** « Pourquoi cette odeur ? » : les capteurs qui ont décidé, comparés à l'empreinte apprise. */
+function WhyCard({ e, color }: { e: Explanation; color: string }) {
+  const scale = Math.max(0.5, ...e.signals.flatMap((x) => [Math.abs(x.change), Math.abs(x.learned ?? 0)]));
+  return (
+    <div className="glass stack" style={{ gap: 12 }}>
+      <div className="row between wrap">
+        <Kicker>Pourquoi cette odeur ?</Kicker>
+        {e.similarity !== null && (
+          <span className="muted small">Ressemblance avec l'empreinte apprise : <b style={{ color: "var(--ink)" }}>{Math.round(e.similarity * 100)} %</b></span>
+        )}
+      </div>
+      <div style={{ fontSize: 16, lineHeight: 1.45 }}>{e.summary}</div>
+      {e.reason && <div className="small" style={{ color: "var(--ember)" }}>{e.reason}</div>}
+      {e.signals.length > 0 && (
+        <div className="stack" style={{ gap: 10 }}>
+          {e.signals.map((x) => (
+            <div key={x.channel}>
+              <div className="row between small" style={{ marginBottom: 4 }}>
+                <span>{x.agrees ? "✓ " : ""}{x.label}</span>
+                <span className="muted" style={{ fontVariantNumeric: "tabular-nums" }}>
+                  maintenant <b style={{ color: "var(--ink)" }}>{signed(x.change)}</b>
+                  {x.learned !== null && <> · appris {signed(x.learned)}</>}
+                </span>
+              </div>
+              <div className="bar" style={{ position: "relative" }}>
+                <div style={{ width: `${Math.min(100, (Math.abs(x.change) / scale) * 100)}%`, background: x.agrees ? color : "var(--muted)" }} />
+                {x.learned !== null && (
+                  <span title="valeur apprise" style={{
+                    position: "absolute", top: -3, bottom: -3, width: 2, borderRadius: 1, background: "var(--ink)",
+                    left: `calc(${Math.min(100, (Math.abs(x.learned) / scale) * 100)}% - 1px)`,
+                  }} />
+                )}
+              </div>
+            </div>
+          ))}
+          <div className="muted small">Barre = écart actuel par rapport à l'air propre · trait noir = valeur apprise pour cette odeur · ✓ = capteur qui confirme.</div>
+        </div>
+      )}
+    </div>
   );
 }

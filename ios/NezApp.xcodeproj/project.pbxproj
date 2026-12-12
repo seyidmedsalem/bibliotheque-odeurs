@@ -6,9 +6,39 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		NZ0000000000000000000023 /* NezWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = NZ0000000000000000000017 /* NezWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		NZ0000000000000000000025 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = NZ0000000000000000000009 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = NZ000000000000000000001B;
+			remoteInfo = NezWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		NZ0000000000000000000022 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				NZ0000000000000000000023 /* NezWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		NZ0000000000000000000001 /* NezApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NezApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		NZ0000000000000000000012 /* NezApp-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "NezApp-Info.plist"; sourceTree = "<group>"; };
+		NZ0000000000000000000017 /* NezWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NezWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		NZ0000000000000000000018 /* NezWidgets-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "NezWidgets-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -17,10 +47,27 @@
 			path = NezApp;
 			sourceTree = "<group>";
 		};
+		NZ0000000000000000000019 /* NezWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = NezWidgets;
+			sourceTree = "<group>";
+		};
+		NZ000000000000000000001A /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		NZ0000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		NZ000000000000000000001D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -34,7 +81,10 @@
 			isa = PBXGroup;
 			children = (
 				NZ0000000000000000000002 /* NezApp */,
+				NZ0000000000000000000019 /* NezWidgets */,
+				NZ000000000000000000001A /* Shared */,
 				NZ0000000000000000000012 /* NezApp-Info.plist */,
+				NZ0000000000000000000018 /* NezWidgets-Info.plist */,
 				NZ0000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -43,6 +93,7 @@
 			isa = PBXGroup;
 			children = (
 				NZ0000000000000000000001 /* NezApp.app */,
+				NZ0000000000000000000017 /* NezWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -57,13 +108,16 @@
 				NZ0000000000000000000007 /* Sources */,
 				NZ0000000000000000000003 /* Frameworks */,
 				NZ0000000000000000000008 /* Resources */,
+				NZ0000000000000000000022 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				NZ0000000000000000000024 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				NZ0000000000000000000002 /* NezApp */,
+				NZ000000000000000000001A /* Shared */,
 			);
 			name = NezApp;
 			packageProductDependencies = (
@@ -71,6 +125,29 @@
 			productName = NezApp;
 			productReference = NZ0000000000000000000001 /* NezApp.app */;
 			productType = "com.apple.product-type.application";
+		};
+		NZ000000000000000000001B /* NezWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = NZ000000000000000000001F /* Build configuration list for PBXNativeTarget "NezWidgets" */;
+			buildPhases = (
+				NZ000000000000000000001C /* Sources */,
+				NZ000000000000000000001D /* Frameworks */,
+				NZ000000000000000000001E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				NZ0000000000000000000019 /* NezWidgets */,
+				NZ000000000000000000001A /* Shared */,
+			);
+			name = NezWidgets;
+			packageProductDependencies = (
+			);
+			productName = NezWidgets;
+			productReference = NZ0000000000000000000017 /* NezWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -83,6 +160,9 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					NZ0000000000000000000006 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					NZ000000000000000000001B = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -102,12 +182,20 @@
 			projectRoot = "";
 			targets = (
 				NZ0000000000000000000006 /* NezApp */,
+				NZ000000000000000000001B /* NezWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		NZ0000000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		NZ000000000000000000001E /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -124,7 +212,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		NZ000000000000000000001C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		NZ0000000000000000000024 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = NZ000000000000000000001B /* NezWidgets */;
+			targetProxy = NZ0000000000000000000025 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		NZ0000000000000000000013 /* Debug */ = {
@@ -184,6 +287,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "NezApp-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Nez;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -214,6 +318,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "NezApp-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Nez;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -227,6 +332,52 @@
 				NEZ_DEFAULT_SERVER = "http://localhost:8000";
 				PRODUCT_BUNDLE_IDENTIFIER = com.seyidcheikh.nez;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		NZ0000000000000000000020 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "NezWidgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Nez;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.seyidcheikh.nez.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		NZ0000000000000000000021 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "NezWidgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Nez;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.seyidcheikh.nez.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -250,6 +401,15 @@
 			buildConfigurations = (
 				NZ0000000000000000000013 /* Debug */,
 				NZ0000000000000000000014 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		NZ000000000000000000001F /* Build configuration list for PBXNativeTarget "NezWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				NZ0000000000000000000020 /* Debug */,
+				NZ0000000000000000000021 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
