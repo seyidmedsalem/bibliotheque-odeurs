@@ -21,6 +21,15 @@ struct LearnView: View {
                     recordSection
                 }
                 modelSection
+                Section {
+                    NavigationLink {
+                        ResultsView()
+                    } label: {
+                        Label("Résultats sur de vraies mesures", systemImage: "chart.bar.xaxis")
+                    }
+                } footer: {
+                    Text("Ce que le nez obtient sur des mesures de vrais capteurs (jeu de données UCI) qu'il n'a jamais vues.")
+                }
                 howSection
             }
             .navigationTitle("Apprendre")

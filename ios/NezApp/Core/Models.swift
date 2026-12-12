@@ -171,3 +171,38 @@ struct AlertEvent: Decodable { let alert: AlertItem }
 struct DeviceEvent: Decodable { let device: Device }
 struct TrainingEvent: Decodable { let session: TrainingSession }
 struct CalibratedEvent: Decodable { let deviceId: String }
+
+// MARK: - Résultats sur les vraies mesures (GET /api/results)
+
+struct RealResults: Decodable {
+    let source: String
+    let enregistrementsApprentissage: Int
+    let enregistrementsTest: Int
+    let fenetresApprentissage: Int
+    let fenetresTest: Int
+    let precisionParFenetre: Double
+    let precisionParEnregistrement: Double
+    let classes: [String]
+    let matriceParFenetre: [[Int]]
+    let matriceParEnregistrement: [[Int]]
+}
+
+// MARK: - Mode démo (GET /api/demo, événement « demo »)
+
+struct DemoStep: Decodable, Hashable {
+    let odor: String
+    let duration: Int
+    let title: String
+    let text: String
+}
+
+struct DemoStatus: Decodable {
+    let running: Bool
+    let step: Int
+    let elapsed: Int
+    let total: Int
+    let deviceId: String
+    let steps: [DemoStep]
+}
+
+struct DemoEvent: Decodable { let demo: DemoStatus }

@@ -1,6 +1,8 @@
+import AudioToolbox
 import CoreLocation
 import Foundation
 import Observation
+import UIKit
 
 /// État global de l'application : données du serveur + flux temps réel.
 @Observable
@@ -33,6 +35,8 @@ final class AppStore {
     var readings: [String: [ReadingPoint]] = [:]
     var warming: [String: Bool] = [:]
     var activeSession: TrainingSession?
+    var demo: DemoStatus?
+    var results: RealResults?
 
     // Interface
     var banner: AlertItem?
@@ -132,7 +136,8 @@ final class AppStore {
         async let m: () = loadModel()
         async let det: () = loadDetections()
         async let h: () = loadHealth()
-        _ = await (d, o, a, s, m, det, h)
+        async let dm: () = loadDemo()
+        _ = await (d, o, a, s, m, det, h, dm)
         if let device = selectedDevice, readings[device.id] == nil { await loadHistory(device.id) }
     }
 
@@ -158,6 +163,28 @@ final class AppStore {
     func loadStats() async { await run { stats = try await api.get("/api/stats") } }
     func loadModel() async { await run { modelInfo = try await api.get("/api/model") } }
     func loadHealth() async { await run { health = try await api.get("/api/health") } }
+    func loadDemo() async { await run { demo = try await api.get("/api/demo") } }
+
+    /// Résultats mesurés sur les vraies données UCI. Renvoie un message d'erreur si indisponibles.
+    func loadResults() async -> String? {
+        do { results = try await api.get("/api/results"); return nil } catch { return error.localizedDescription }
+    }
+
+    // MARK: - Mode démo
+
+    /// Lance le scénario de 2 minutes et affiche le « Nez de démonstration ».
+    func startDemo() async {
+        await run {
+            let d: DemoStatus = try await api.request("POST", "/api/demo/start", body: Optional<String>.none)
+            demo = d
+            selectedDeviceId = d.deviceId
+            if !devices.contains(where: { $0.id == d.deviceId }) { await loadDevices(); selectedDeviceId = d.deviceId }
+        }
+    }
+
+    func stopDemo() async {
+        await run { demo = try await api.request("POST", "/api/demo/stop", body: Optional<String>.none) }
+    }
 
     func loadDetections(hours: Int = 24 * 7, odorId: Int? = nil) async {
         var q = ["hours": String(hours), "limit": "1000"]
@@ -271,6 +298,10 @@ final class AppStore {
             if let e = try? dec.decode(AlertEvent.self, from: data) {
                 alerts.insert(e.alert, at: 0)
                 banner = e.alert
+                if e.alert.level == "danger" {
+                    UINotificationFeedbackGenerator().notificationOccurred(.error)  // vibration
+                    AudioServicesPlaySystemSound(1005)                             // son d'alarme
+                }
             }
         case "training_progress":
             if let e = try? dec.decode(TrainingEvent.self, from: data) {
@@ -281,6 +312,8 @@ final class AppStore {
             if let e = try? dec.decode(DeviceEvent.self, from: data) { upsert(e.device) }
         case "calibrated":
             Task { await loadDevices() }
+        case "demo":
+            if let e = try? dec.decode(DemoEvent.self, from: data) { demo = e.demo }
         default:
             break
         }

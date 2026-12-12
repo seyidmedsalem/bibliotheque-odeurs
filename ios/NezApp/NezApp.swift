@@ -41,6 +41,7 @@ struct RootView: View {
                 .badge(store.unreadAlerts)
         }
         .overlay(alignment: .top) { AlertBanner() }
+        .overlay(alignment: .bottom) { DemoPanel() }
         .alert("Erreur", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {

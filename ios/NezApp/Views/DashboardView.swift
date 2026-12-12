@@ -31,6 +31,7 @@ struct DashboardView: View {
             .navigationTitle("Le nez")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { DevicePicker() }
+                ToolbarItem(placement: .topBarTrailing) { DemoButton() }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showSettings = true } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel("Réglages")
