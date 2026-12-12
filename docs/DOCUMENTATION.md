@@ -2,6 +2,8 @@
 
 **Nez électronique IoT** · Projet de **Seyid Cheikh**
 
+Une version Word complète et illustrée existe aussi : `docs/Documentation_Bibliotheque_des_odeurs.docx`.
+
 Ce document explique chaque partie du projet : à quoi elle sert, comment elle fonctionne et comment les parties communiquent entre elles. Il est écrit pour être lu du début à la fin, mais chaque section peut aussi se lire seule.
 
 ---
@@ -561,6 +563,13 @@ Ouvrir `ios/NezApp.xcodeproj` dans Xcode. Cible : iOS 17 et plus.
 | `Views/AlertsView.swift` | Alertes |
 | `Views/SettingsView.swift` | Réglages, appareils, position, « suivre mon téléphone » |
 | `Views/Components.swift` | Radar, anneau de confiance, barres, tuiles… |
+| `Views/WhySection.swift` | Section « Pourquoi cette odeur ? » (capteurs qui ont le plus bougé, ressemblance) |
+| `Core/LiveActivityController.swift` | Dynamic Island et écran verrouillé (ActivityKit), une mise à jour par seconde au plus |
+| `Intents/NezIntents.swift` | Commandes Siri / Raccourcis (App Intents) |
+| `Shared/NezShared.swift` | Code partagé entre l'app, le widget et Siri : trousseau partagé, lecture du serveur |
+| `Shared/NezActivityAttributes.swift` | Données affichées dans la Dynamic Island |
+| `NezWidgets/NezHomeWidget.swift` | Widget d'écran d'accueil (petit, moyen) et d'écran verrouillé |
+| `NezWidgets/NezLiveActivity.swift` | Dessin de la Dynamic Island et de l'activité en direct |
 
 ### 12.2 Fonctionnement
 
@@ -576,7 +585,25 @@ Ouvrir `ios/NezApp.xcodeproj` dans Xcode. Cible : iOS 17 et plus.
 - **Placer un appareil** : toucher la carte ou utiliser le GPS en étant à côté du nez.
 - **Suivre la position de ce téléphone** : la position d'un nez porté en marchant est mise à jour tous les ~20 m (uniquement quand l'app est ouverte).
 
-### 12.4 Installer sur un iPhone
+### 12.4 « Pourquoi cette odeur ? » (IA explicable)
+
+Sous l'odeur reconnue, l'app (et le site) affiche les **3 capteurs qui ont le plus bougé** par rapport à l'air propre, avec un trait noir pour la valeur apprise. Un ✓ veut dire que le capteur bouge comme dans l'empreinte apprise. La **ressemblance** (similarité cosinus) va de 0 à 100 %. Si l'odeur est inconnue, la phrase dit pourquoi (confiance sous 70 %) et avec quelle odeur le nez hésite. Le calcul est fait par le serveur (`backend/app/explain.py`) et envoyé avec chaque prédiction.
+
+### 12.5 Dynamic Island
+
+Quand une odeur est reconnue, elle s'affiche autour de la caméra et sur l'écran verrouillé (Live Activity) : emoji et pourcentage en petit, détails en appui long, **rouge** en cas de danger. On peut la couper dans Réglages → « Afficher dans la Dynamic Island ». Limite : c'est l'app qui la met à jour ; iOS la met en pause environ 30 s après la sortie de l'app (les mises à jour à distance demandent un compte développeur payant).
+
+### 12.6 Widget
+
+Cible `NezWidgets` (extension). Tailles : petit, moyen (odeur du nez suivi + autres pièces), et formats d'écran verrouillé. Il devient rouge en cas de danger. Il est rafraîchi par l'app à chaque changement, sinon par iOS environ toutes les 15 minutes via `GET /api/predictions/latest`. S'il ne peut pas joindre le serveur, il montre la dernière valeur connue avec « hors ligne ».
+
+### 12.7 Siri et Raccourcis
+
+Phrases : « Qu'est-ce que ça sent avec Nez ? », « Y a-t-il un danger avec Nez ? », « Lance la démo de Nez », ou une pièce précise (« Quelle odeur dans Frigo avec Nez ? »). Elles marchent dès l'installation et apparaissent aussi dans la recherche de l'iPhone et l'app Raccourcis.
+
+**Partage des données** : le widget et Siri lisent l'adresse du serveur et le jeton dans un **trousseau partagé** (`keychain-access-groups`). Les « App Groups » sont refusés avec un compte Apple gratuit. L'identifiant d'équipe Apple n'est jamais écrit dans le projet : il est donné seulement au moment de compiler.
+
+### 12.8 Installer sur un iPhone
 
 1. Xcode → cible NezApp → *Signing & Capabilities* → choisir son **Team** (un compte Apple gratuit suffit).
 2. Brancher l'iPhone, le choisir comme destination, puis ▶.
@@ -728,7 +755,8 @@ npm run dev
 
 **Limites actuelles :**
 - La précision réelle dépend beaucoup de la qualité des données collectées.
-- Le mode « suivre mon téléphone » ne fonctionne que quand l'app est ouverte.
+- Le mode « suivre mon téléphone » et la Dynamic Island ne se mettent à jour que quand l'app est ouverte (ou peu après).
+- Sur de vraies mesures (jeu UCI), la précision est de 63 % (le hasard donne 33 %).
 - Un seul compte utilisateur (l'administrateur).
 - Le firmware n'a pas encore été testé sur le matériel réel.
 
@@ -736,7 +764,7 @@ npm run dev
 - **TinyML** : faire tourner le modèle directement sur l'ESP32 (Edge Impulse, TensorFlow Lite Micro) pour reconnaître les odeurs sans serveur.
 - **Profils de chauffe du BME688** : faire varier la température du capteur donne une empreinte beaucoup plus riche (Bosch BME AI-Studio).
 - **Réentraînement automatique** et détection de la dérive.
-- **Notifications push** iPhone, widget, Apple Watch.
+- **Notifications push** (compte développeur payant) pour mettre à jour la Dynamic Island app fermée, **Apple Watch**.
 - **Plusieurs utilisateurs** et partage de cartes olfactives (quartier, école, bureau).
 - **HTTPS et MQTT TLS** pour un déploiement sur Internet.
 
@@ -765,3 +793,8 @@ npm run dev
 | **I2C** | Bus à 2 fils pour connecter plusieurs capteurs à un microcontrôleur |
 | **ADC** | Convertisseur analogique → numérique |
 | **TinyML** | Machine learning sur microcontrôleur |
+| **IA explicable** | Une IA qui dit pourquoi elle donne sa réponse |
+| **Similarité cosinus** | Mesure de ressemblance entre deux empreintes, de 0 à 100 % |
+| **Dynamic Island** | Zone noire en haut des iPhone récents, qui peut afficher des informations en direct |
+| **Widget** | Petit cadre d'information sur l'écran d'accueil ou l'écran verrouillé |
+| **App Intents** | Façon dont une app iPhone donne des commandes à Siri et à Raccourcis |
