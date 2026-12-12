@@ -3,7 +3,7 @@
 **Nez électronique IoT** qui apprend à reconnaître, dater et cartographier les odeurs de son environnement.
 Projet de **Seyid Cheikh**.
 
-📖 **Documentation complète : [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md)** · Présentation : [docs/Presentation_Bibliotheque_Odeurs_IoT.pdf](docs/Presentation_Bibliotheque_Odeurs_IoT.pdf)
+📖 **Documentation complète : [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md)** · Présentation : [docs/pdf/Presentation_Bibliotheque_Odeurs_IoT.pdf](docs/pdf/Presentation_Bibliotheque_Odeurs_IoT.pdf)
 
 ```
 [Capteurs gaz + T/H] → [ESP32-S3] ──Wi-Fi / MQTT──> [Mosquitto]
@@ -23,6 +23,45 @@ Projet de **Seyid Cheikh**.
 | `ios/` | Application iPhone / iPad en SwiftUI | Xcode |
 | `web/` | Interface web (React + Vite + TypeScript) | VS Code |
 | `mosquitto/` | Configuration du broker MQTT | Docker |
+| `scripts/` | Tout lancer / arrêter / tester en une commande | Terminal |
+| `docs/` | Documentation, PDF et scripts qui génèrent les PDF | — |
+
+### Organisation du projet
+
+```
+bibliotheque-odeurs/
+├── backend/            Serveur Python (FastAPI)
+│   ├── app/            Code : API, base de données, machine learning
+│   │   └── routers/    Une route par sujet (appareils, odeurs, détections…)
+│   └── tests/          Tests automatiques
+├── web/                Interface web (React)
+│   └── src/
+│       ├── pages/      Une page par écran (Direct, Carte, Alertes…)
+│       └── components/ Éléments réutilisés (cartes, jauges…)
+├── ios/                Application iPhone (SwiftUI)
+│   └── NezApp/Views/   Un fichier par écran
+├── firmware/           Programme de l'ESP32
+├── simulator/          Faux nez + rejeu des vraies données UCI
+│   └── resultats/      Résultats mesurés sur les vraies données
+├── mosquitto/          Configuration MQTT (Docker)
+├── scripts/            lancer.sh · arreter.sh · tester.sh
+└── docs/
+    ├── DOCUMENTATION.md
+    ├── pdf/            Présentation + description pour la professeure
+    └── generateurs/    Scripts Python qui créent les PDF
+```
+
+---
+
+## 0. Tout lancer en une commande
+
+```bash
+./scripts/lancer.sh     # serveur + interface web + 3 nez simulés (Cuisine, Salon, Frigo)
+./scripts/arreter.sh    # tout arrêter
+./scripts/tester.sh     # vérifier que tout est en bon état
+```
+
+La première fois, le script installe tout seul ce qui manque. Les journaux de chaque programme sont dans `.run/`.
 
 ---
 
@@ -75,7 +114,7 @@ mkdir -p donnees_uci   # y décompresser HT_Sensor_dataset.dat et HT_Sensor_meta
 ../backend/.venv/bin/python donnees_reelles.py rejouer --classe wine --vitesse 20   # rejoue un vrai enregistrement en direct
 ```
 
-Résultat honnête (`simulator/resultats_donnees_reelles.json`) : **66 % par fenêtre, 63 % par enregistrement** (hasard : 33 %).
+Résultat honnête (`simulator/resultats/donnees_reelles.json`) : **66 % par fenêtre, 63 % par enregistrement** (hasard : 33 %).
 Le vin (9/11) et l'air ambiant (8/9) sont bien reconnus ; la banane est souvent confondue avec le vin (2/10).
 Les vrais capteurs mettent environ 9 minutes à réagir : les échantillons sont pris à partir de ce moment.
 

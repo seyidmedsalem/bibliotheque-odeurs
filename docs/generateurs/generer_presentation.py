@@ -2,6 +2,7 @@
 """Présentation PDF « La bibliothèque des odeurs » - style parfumerie nocturne."""
 import math
 import random
+from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
 from reportlab.platypus import Paragraph, Table, TableStyle
@@ -12,7 +13,8 @@ from reportlab.lib.fonts import addMapping
 
 AUTEUR = "Seyid Cheikh"
 DATE = "Novembre 2026"
-OUT = "Presentation_Bibliotheque_Odeurs_IoT.pdf"
+# Le PDF est écrit dans docs/pdf/, quel que soit le dossier d'où on lance le script.
+OUT = str(Path(__file__).resolve().parent.parent / "pdf" / "Presentation_Bibliotheque_Odeurs_IoT.pdf")
 W, H = 960, 540
 
 # ------------------------------------------------------------------ polices

@@ -133,7 +133,8 @@ def evaluer(_args):
         "matrice_par_fenetre": confusion_matrix(vrai, pred, labels=labels).tolist(),
         "matrice_par_enregistrement": confusion_matrix(vrai_enr, pred_enr, labels=labels).tolist(),
     }
-    (ICI / "resultats_donnees_reelles.json").write_text(json.dumps(rapport, indent=2, ensure_ascii=False))
+    (ICI / "resultats").mkdir(exist_ok=True)
+    (ICI / "resultats" / "donnees_reelles.json").write_text(json.dumps(rapport, indent=2, ensure_ascii=False))
     print(json.dumps(rapport, indent=2, ensure_ascii=False))
 
 

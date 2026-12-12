@@ -29,6 +29,18 @@
       "problemMatcher": []
     },
     {
+      "label": "Tout lancer (sans Docker)",
+      "type": "shell",
+      "command": "./scripts/lancer.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Tout arrêter",
+      "type": "shell",
+      "command": "./scripts/arreter.sh",
+      "problemMatcher": []
+    },
+    {
       "label": "Docker : tout lancer",
       "type": "shell",
       "command": "docker compose up -d --build"

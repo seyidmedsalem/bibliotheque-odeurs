@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Description du projet en 2 pages (PDF) : objectif, déroulement, outils."""
+from pathlib import Path
 from reportlab.lib.colors import HexColor, white
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
@@ -12,7 +13,8 @@ from reportlab.lib.fonts import addMapping
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, KeepTogether
 
 AUTEUR = "Seyid Cheikh"
-OUT = "Description_Projet_Bibliotheque_Odeurs.pdf"
+# Le PDF est écrit dans docs/pdf/, quel que soit le dossier d'où on lance le script.
+OUT = str(Path(__file__).resolve().parent.parent / "pdf" / "Description_Projet_Bibliotheque_Odeurs.pdf")
 
 AV = "/System/Library/Fonts/Avenir Next.ttc"
 for name, idx in [("Av", 7), ("AvB", 2), ("AvI", 4), ("AvBI", 3)]:

@@ -13,3 +13,6 @@ DerivedData/
 web/node_modules/
 web/dist/
 simulator/donnees_uci/
+*.tsbuildinfo
+# Fichiers des scripts lancer.sh / arreter.sh (journaux et numéros de processus)
+.run/

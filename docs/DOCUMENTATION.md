@@ -141,7 +141,8 @@ bibliotheque-odeurs/
 ├── docker-compose.yml     Lance tout le serveur
 ├── .env.example           Mots de passe et réglages (à copier en .env)
 ├── .vscode/               Configuration VS Code (lancement, tâches, extensions)
-└── docs/                  Cette documentation + la présentation PDF
+├── scripts/               lancer.sh · arreter.sh · tester.sh
+└── docs/                  Cette documentation, pdf/ (présentation, description) et generateurs/
 ```
 
 ---
