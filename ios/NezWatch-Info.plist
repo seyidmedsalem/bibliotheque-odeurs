@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- La montre lit le serveur local du nez en HTTP (sans TLS), en passant par l'iPhone ou le Wi-Fi -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<!-- Groupe du trousseau partagé entre l'app montre et sa complication (préfixe d'équipe ajouté à la compilation) -->
+	<key>NezKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)com.seyidcheikh.nez.shared</string>
+</dict>
+</plist>

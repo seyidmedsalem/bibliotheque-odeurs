@@ -80,6 +80,7 @@ final class AppStore {
         socket.onState = { [weak self] up in Task { @MainActor in self?.liveConnected = up } }
         location.onUpdate = { [weak self] loc in Task { @MainActor in await self?.follow(loc) } }
         if followDeviceId != nil { location.start() }
+        WatchLink.shared.activate()
     }
 
     /// Envoie la position du téléphone à l'appareil suivi (tous les 20 m environ).
@@ -133,6 +134,7 @@ final class AppStore {
         liveActivity.end()
         NezShared.connection = nil
         NezShared.snapshot = nil
+        WatchLink.shared.send(nil)
         WidgetCenter.shared.reloadAllTimelines()
         devices = []; odors = []; alerts = []; detections = []; predictions = [:]; readings = [:]
     }
@@ -292,7 +294,9 @@ final class AppStore {
     /// Écrit l'état actuel dans l'espace partagé et réveille le widget si une odeur a changé.
     func shareWithWidget(force: Bool = false) {
         guard let token, isLoggedIn else { return }
-        NezShared.connection = .init(server: serverURL, token: token, deviceId: selectedDevice?.id)
+        let connection = NezShared.Connection(server: serverURL, token: token, deviceId: selectedDevice?.id)
+        NezShared.connection = connection
+        WatchLink.shared.send(connection)  // l'Apple Watch reçoit l'adresse du serveur et le jeton
         let noses = devices.map { d -> NezShared.Nose in
             let p = predictions[d.id]
             return .init(id: d.id, name: d.name, room: d.room, online: d.online, label: p?.label, icon: p?.icon,

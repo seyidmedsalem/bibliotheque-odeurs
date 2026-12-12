@@ -603,7 +603,18 @@ Phrases : « Qu'est-ce que ça sent avec Nez ? », « Y a-t-il un danger avec Ne
 
 **Partage des données** : le widget et Siri lisent l'adresse du serveur et le jeton dans un **trousseau partagé** (`keychain-access-groups`). Les « App Groups » sont refusés avec un compte Apple gratuit. L'identifiant d'équipe Apple n'est jamais écrit dans le projet : il est donné seulement au moment de compiler.
 
-### 12.8 Installer sur un iPhone
+### 12.8 Apple Watch
+
+Cibles `NezWatch` (app montre) et `NezWatchWidgets` (complication). L'app montre est livrée avec l'app iPhone et s'installe sur la montre jumelée.
+
+- **Une page par nez** (couronne pour changer de pièce) : emoji, odeur, anneau de confiance, fond de la couleur de l'odeur.
+- **Alerte danger** : vibration et fenêtre rouge « Aérez et coupez l'arrivée de gaz ». La surveillance continue écran assombri ; app fermée, watchOS la réveille environ toutes les 15 minutes et elle envoie une notification.
+- **Dernière page** : « Lancer la démo » et « Actualiser ».
+- **Complication** du cadran (ronde, coin, rectangulaire, en ligne), rouge en cas de danger.
+- **Connexion** : l'iPhone envoie l'adresse du serveur et le jeton par WatchConnectivity (`NezApp/Core/WatchLink.swift` → `NezWatch/WatchConnector.swift`). La montre les range dans son trousseau partagé avec la complication.
+- Testée sur le simulateur Apple Watch. Sur une vraie montre : Xcode doit voir la montre, puis activer le **Mode développeur** sur la montre (Réglages → Confidentialité et sécurité).
+
+### 12.9 Installer sur un iPhone
 
 1. Xcode → cible NezApp → *Signing & Capabilities* → choisir son **Team** (un compte Apple gratuit suffit).
 2. Brancher l'iPhone, le choisir comme destination, puis ▶.
@@ -764,7 +775,7 @@ npm run dev
 - **TinyML** : faire tourner le modèle directement sur l'ESP32 (Edge Impulse, TensorFlow Lite Micro) pour reconnaître les odeurs sans serveur.
 - **Profils de chauffe du BME688** : faire varier la température du capteur donne une empreinte beaucoup plus riche (Bosch BME AI-Studio).
 - **Réentraînement automatique** et détection de la dérive.
-- **Notifications push** (compte développeur payant) pour mettre à jour la Dynamic Island app fermée, **Apple Watch**.
+- **Notifications push** (compte développeur payant) pour mettre à jour la Dynamic Island et la montre app fermée.
 - **Plusieurs utilisateurs** et partage de cartes olfactives (quartier, école, bureau).
 - **HTTPS et MQTT TLS** pour un déploiement sur Internet.
 
@@ -797,4 +808,5 @@ npm run dev
 | **Similarité cosinus** | Mesure de ressemblance entre deux empreintes, de 0 à 100 % |
 | **Dynamic Island** | Zone noire en haut des iPhone récents, qui peut afficher des informations en direct |
 | **Widget** | Petit cadre d'information sur l'écran d'accueil ou l'écran verrouillé |
+| **Complication** | Petite information affichée sur le cadran de l'Apple Watch |
 | **App Intents** | Façon dont une app iPhone donne des commandes à Siri et à Raccourcis |

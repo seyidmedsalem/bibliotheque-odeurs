@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- La complication lit le serveur local du nez en HTTP (sans TLS) -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<!-- Extension WidgetKit : dessine la complication du cadran de la montre -->
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.widgetkit-extension</string>
+	</dict>
+	<!-- Groupe du trousseau partagé (le préfixe d'équipe est ajouté à la compilation) -->
+	<key>NezKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)com.seyidcheikh.nez.shared</string>
+</dict>
+</plist>

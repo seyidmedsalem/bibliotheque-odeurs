@@ -144,7 +144,7 @@ const CHAPITRES = [
 ];
 
 body.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("À propos de ce document")] }));
-P("Ce document explique **tout le projet** « La bibliothèque des odeurs » : l'idée, le matériel, chaque logiciel, l'intelligence artificielle, les résultats sur de vraies mesures et toutes les fonctions ajoutées (mode démo, IA explicable, Dynamic Island, widget, Siri…).");
+P("Ce document explique **tout le projet** « La bibliothèque des odeurs » : l'idée, le matériel, chaque logiciel, l'intelligence artificielle, les résultats sur de vraies mesures et toutes les fonctions ajoutées (mode démo, IA explicable, Dynamic Island, widget, Siri, Apple Watch…).");
 P("Il est écrit avec des mots simples. Chaque chapitre peut se lire seul. Les mots techniques sont expliqués dans le **glossaire**, à la fin.");
 NOTE("**En une phrase :** un nez électronique mesure l'air avec 7 capteurs de gaz, une intelligence artificielle reconnaît l'odeur (café, fuite de gaz, poubelle…), et le résultat s'affiche en direct sur un site web et sur une application iPhone, avec une alerte en cas de danger.");
 H2("Sommaire");
@@ -189,7 +189,7 @@ TABLE(["Partie", "Technologie"], [
   ["Serveur", "Python, FastAPI, SQLAlchemy, WebSocket, jetons JWT"],
   ["Base de données", "PostgreSQL + TimescaleDB + PostGIS (SQLite pendant le développement)"],
   ["Intelligence artificielle", "scikit-learn (Random Forest), NumPy"],
-  ["Application iPhone", "Swift, SwiftUI, Swift Charts, MapKit, ActivityKit, WidgetKit, App Intents"],
+  ["Application iPhone", "Swift, SwiftUI, Swift Charts, MapKit, ActivityKit, WidgetKit, App Intents, WatchConnectivity (Apple Watch)"],
   ["Site web", "React, TypeScript, Vite, Recharts, Leaflet"],
   ["Déploiement", "Docker Compose, nginx"],
 ], [1, 2.6]);
@@ -216,6 +216,7 @@ TABLE(["#", "Étape", "Ce qui a été fait"], [
   ["16", "Widget", "Widget d'écran d'accueil (petit, moyen) et d'écran verrouillé"],
   ["17", "Siri", "« Dis Siri, qu'est-ce que ça sent avec Nez ? », « Y a-t-il un danger ? », « Lance la démo »"],
   ["18", "Documents", "Présentation PDF, description PDF de 2 pages, cette documentation Word, dépôt GitHub"],
+  ["19", "Apple Watch", "App montre : odeur de chaque pièce, alerte danger qui vibre, bouton démo, complication du cadran"],
 ], [0.3, 1.3, 3]);
 
 // 3
@@ -244,7 +245,9 @@ TABLE(["Dossier", "Contenu"], [
   ["`web/`", "Site React : `src/pages/` (pages), `src/components/` (éléments), `store.tsx` (état et temps réel)"],
   ["`ios/NezApp/`", "Application iPhone : `Core/` (données, réseau, état), `Views/` (écrans), `Intents/` (Siri)"],
   ["`ios/NezWidgets/`", "Extension iPhone : widget et Dynamic Island"],
-  ["`ios/Shared/`", "Code partagé entre l'app, le widget et Siri"],
+  ["`ios/NezWatch/`", "App Apple Watch : pages par pièce, alerte danger, démo"],
+  ["`ios/NezWatchWidgets/`", "Complication du cadran de la montre"],
+  ["`ios/Shared/`", "Code partagé entre l'app, le widget, Siri et la montre"],
   ["`mosquitto/`", "Configuration du broker MQTT"],
   ["`scripts/`", "`lancer.sh`, `arreter.sh`, `tester.sh`"],
   ["`docs/`", "Documentation, `pdf/` (présentation, description), `generateurs/`, `images/`"],
@@ -620,7 +623,19 @@ TABLE(["Phrase", "Réponse"], [
 ], [1.6, 2]);
 P("Ces commandes (App Intents) marchent dès l'installation, sans compte payant. Elles apparaissent aussi dans la recherche de l'iPhone et dans l'app Raccourcis.");
 IMG("ios_siri.png", 9, "Figure 9 — Réponse de « Quelle odeur ? »");
-H2("Comment l'app, le widget et Siri partagent les données");
+H2("L'Apple Watch");
+P("Une app montre est livrée avec l'app iPhone : elle s'installe toute seule sur la montre jumelée.");
+UL([
+  "**Une page par nez** : emoji, nom de l'odeur, anneau de confiance, fond de la couleur de l'odeur. On passe d'une pièce à l'autre avec la couronne.",
+  "**Alerte danger** : la montre vibre et affiche une fenêtre rouge « Aérez et coupez l'arrivée de gaz ». La surveillance continue quand l'écran s'assombrit (poignet baissé).",
+  "**App fermée** : watchOS réveille l'app environ toutes les 15 minutes ; en cas de danger, elle envoie une notification.",
+  "**Dernière page** : boutons « Lancer la démo » et « Actualiser ».",
+  "**Complication** pour le cadran (ronde, en coin, rectangulaire, en ligne), rouge en cas de danger.",
+  "**Connexion automatique** : l'iPhone donne à la montre l'adresse du serveur et le jeton (WatchConnectivity). Ensuite la montre interroge le serveur elle-même.",
+]);
+IMG("watch_cafe_danger.png", 11, "Figure 10 — Apple Watch pendant la démo : café reconnu, puis alerte « Fuite de gaz »");
+NOTE("**Où on en est :** l'app montre a été testée sur le simulateur Apple Watch (pages, démo, alerte rouge). L'installation sur une vraie montre demande que Xcode voie la montre et que son mode développeur soit activé.", "FFF7ED", "F59E0B");
+H2("Comment l'app, le widget, Siri et la montre partagent les données");
 P("Le widget et Siri ont besoin de l'adresse du serveur et du jeton de connexion. Ils les lisent dans un **trousseau partagé** (Keychain). La solution habituelle (« App Groups ») est refusée avec un compte Apple gratuit ; le trousseau partagé, lui, est autorisé.");
 H2("Installer l'app sur un iPhone");
 OL([
@@ -714,7 +729,7 @@ UL([
   "**TinyML** : faire tourner l'IA directement sur l'ESP32, sans serveur.",
   "**Profils de chauffe du BME688** : une empreinte beaucoup plus riche.",
   "**Notifications push** (compte développeur payant) : Dynamic Island et alertes même app fermée.",
-  "**Apple Watch**, plusieurs utilisateurs, cartes olfactives partagées (quartier, école).",
+  "**Plusieurs utilisateurs**, cartes olfactives partagées (quartier, école).",
   "**Réentraînement automatique** et détection de la dérive des capteurs.",
   "**HTTPS et MQTT chiffré** pour un déploiement sur Internet.",
 ]);
@@ -748,6 +763,7 @@ TABLE(["Mot", "Définition"], [
   ["API REST", "Façon de parler au serveur avec des adresses web (GET, POST…)"],
   ["Broker", "Serveur MQTT qui distribue les messages (Mosquitto)"],
   ["Calibrage", "Mesure de l'air propre, qui sert ensuite de point de comparaison"],
+  ["Complication", "Petite information affichée directement sur le cadran de l'Apple Watch"],
   ["COV", "Composés organiques volatils : molécules qui s'évaporent et sentent (café, parfum, solvants)"],
   ["COVT", "COV totaux, mesurés en quantité (ppb) par l'ENS160"],
   ["Dérive", "Changement lent des capteurs avec le temps"],

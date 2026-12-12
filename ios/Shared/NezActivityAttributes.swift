@@ -1,3 +1,4 @@
+#if os(iOS)  // la Dynamic Island n'existe que sur iPhone
 import ActivityKit
 import SwiftUI
 
@@ -30,3 +31,4 @@ extension NezActivityAttributes.ContentState {
         return Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
     }
 }
+#endif
