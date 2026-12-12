@@ -19,7 +19,7 @@ import { DemoButton, DemoPanel } from "./components/DemoPanel";
 const NAV = [
   { to: "/", label: "Direct", icon: "〰" },
   { to: "/apprendre", label: "Apprendre", icon: "✦" },
-  { to: "/bibliotheque", label: "Bibliothèque", icon: "❖" },
+  { to: "/bibliotheque", label: "Bibliothèque", short: "Biblio", icon: "❖" },
   { to: "/carte", label: "Carte", icon: "◎" },
   { to: "/alertes", label: "Alertes", icon: "◔" },
   { to: "/resultats", label: "Résultats", icon: "▤" },
@@ -39,7 +39,7 @@ function Shell() {
         {NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
             <span style={{ width: 18, textAlign: "center" }}>{n.icon}</span>
-            {n.label}
+            <span className="nav-full">{n.label}</span><span className="nav-short">{"short" in n ? n.short : n.label}</span>
             {n.to === "/alertes" && s.unread > 0 && <span className="badge">{s.unread}</span>}
           </NavLink>
         ))}

@@ -45,7 +45,7 @@ export default function Results() {
 
   return (
     <>
-      <PageHeader kicker="Démarche scientifique" title="Résultats sur de vraies mesures" />
+      <PageHeader kicker="Démarche scientifique · vraies mesures" title="Résultats" />
       <div className="stack">
         <div className="glass stack" style={{ gap: 8 }}>
           <Kicker>La question</Kicker>

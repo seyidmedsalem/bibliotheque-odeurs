@@ -46,7 +46,7 @@ export default function Dashboard() {
                   ) : (
                     <>
                       <div className="display" style={{ fontSize: "clamp(24px, 2.6vw, 38px)", lineHeight: 1.05, overflowWrap: "anywhere" }}>{p?.label ?? "En attente…"}</div>
-                      <div className="row" style={{ gap: 8, marginTop: 8 }}>
+                      <div className="row wrap" style={{ gap: 8, marginTop: 8 }}>
                         {p && p.alert_level !== "none" && <LevelBadge level={p.alert_level} />}
                         <span className="muted small">{p ? relative(p.ts) : dev?.calibrated ? "Analyse de l'air en cours" : "Calibration à l'air propre…"}</span>
                       </div>
