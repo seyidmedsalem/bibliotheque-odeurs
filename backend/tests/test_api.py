@@ -99,3 +99,17 @@ def test_odor_crud(client):
     assert client.delete(f"/api/odors/{oid}").status_code == 204
     air = next(o for o in client.get("/api/odors").json() if o["is_air"])
     assert client.delete(f"/api/odors/{air['id']}").status_code == 400
+
+
+def test_results_and_demo(client):
+    r = client.get("/api/results")
+    assert r.status_code == 200
+    res = r.json()
+    assert len(res["classes"]) == len(res["matrice_par_enregistrement"]) == 3
+    assert 0 < res["precision_par_enregistrement"] <= 1
+
+    status = client.get("/api/demo").json()
+    assert status["running"] is False
+    assert sum(step["duration"] for step in status["steps"]) == status["total"] == 120
+    assert any(step["odor"] == "Fuite de gaz" for step in status["steps"])
+    assert client.post("/api/demo/stop").json()["running"] is False

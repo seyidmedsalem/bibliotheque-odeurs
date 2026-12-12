@@ -45,6 +45,17 @@ export type Prediction = {
   fingerprint: Record<string, number>; ts: string;
 };
 export type Reading = { ts: string; data: Record<string, number> };
+export type DemoStep = { odor: string; duration: number; title: string; text: string };
+export type DemoStatus = { running: boolean; step: number; elapsed: number; total: number; device_id: string; steps: DemoStep[] };
+/** Résultats de simulator/donnees_reelles.py evaluer (vraies mesures UCI). */
+export type Results = {
+  source: string;
+  enregistrements_apprentissage: number; enregistrements_test: number;
+  fenetres_apprentissage: number; fenetres_test: number;
+  precision_par_fenetre: number; precision_par_enregistrement: number;
+  classes: string[];
+  matrice_par_fenetre: number[][]; matrice_par_enregistrement: number[][];
+};
 
 export const CHANNELS: { key: string; label: string; unit: string }[] = [
   { key: "bme688_gas", label: "BME688", unit: "Ω" },

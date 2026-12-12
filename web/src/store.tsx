@@ -1,11 +1,30 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   api, ApiError, getToken, setToken,
-  type AlertItem, type Detection, type Device, type Health, type ModelInfo, type Odor, type OdorInput,
+  type AlertItem, type DemoStatus, type Detection, type Device, type Health, type ModelInfo, type Odor, type OdorInput,
   type Prediction, type Reading, type Session, type Stats,
 } from "./api";
 
 const MAX_POINTS = 180;
+
+// Son d'alerte (3 bips) pour les dangers. Le navigateur n'autorise le son qu'après un clic :
+// le bouton « Lancer la démo » appelle unlockSound().
+let audio: AudioContext | null = null;
+function unlockSound() {
+  try { audio ??= new AudioContext(); void audio.resume(); } catch { /* pas de son disponible */ }
+}
+function beep() {
+  if (!audio || audio.state !== "running") return;
+  const t0 = audio.currentTime;
+  for (let i = 0; i < 3; i++) {
+    const osc = audio.createOscillator(), gain = audio.createGain();
+    osc.type = "square"; osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.08, t0 + i * 0.3);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.3 + 0.2);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(t0 + i * 0.3); osc.stop(t0 + i * 0.3 + 0.2);
+  }
+}
 
 /** État global : données du serveur + flux temps réel (WebSocket). */
 function useNezStore() {
@@ -25,6 +44,7 @@ function useNezStore() {
   const [live, setLive] = useState(false);
   const [banner, setBanner] = useState<AlertItem | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [demo, setDemo] = useState<DemoStatus | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
 
   const logout = useCallback(() => {
@@ -45,6 +65,7 @@ function useNezStore() {
   const loadStats = useCallback(() => run(async () => setStats(await api<Stats>("GET", "/api/stats"))), [run]);
   const loadModel = useCallback(() => run(async () => setModel(await api<ModelInfo>("GET", "/api/model"))), [run]);
   const loadHealth = useCallback(() => run(async () => setHealth(await api<Health>("GET", "/api/health"))), [run]);
+  const loadDemo = useCallback(() => run(async () => setDemo(await api<DemoStatus>("GET", "/api/demo"))), [run]);
   const loadDetections = useCallback((hours = 24 * 7) =>
     run(async () => setDetections(await api<Detection[]>("GET", "/api/detections", undefined, { hours, limit: 2000 }))), [run]);
   const loadHistory = useCallback((id: string) => run(async () => {
@@ -53,8 +74,8 @@ function useNezStore() {
   }), [run]);
 
   const refreshAll = useCallback(async () => {
-    await Promise.all([loadDevices(), loadOdors(), loadAlerts(), loadStats(), loadModel(), loadHealth(), loadDetections()]);
-  }, [loadDevices, loadOdors, loadAlerts, loadStats, loadModel, loadHealth, loadDetections]);
+    await Promise.all([loadDevices(), loadOdors(), loadAlerts(), loadStats(), loadModel(), loadHealth(), loadDetections(), loadDemo()]);
+  }, [loadDevices, loadOdors, loadAlerts, loadStats, loadModel, loadHealth, loadDetections, loadDemo]);
 
   // ---------------------------------------------------------------- temps réel
   useEffect(() => {
@@ -77,7 +98,11 @@ function useNezStore() {
             break;
           case "prediction": setPredictions((p) => ({ ...p, [e.device_id]: e })); break;
           case "detection": setDetections((d) => [e.detection, ...d]); loadStats(); break;
-          case "alert": setAlerts((a) => [e.alert, ...a]); setBanner(e.alert); break;
+          case "alert":
+            setAlerts((a) => [e.alert, ...a]); setBanner(e.alert);
+            if (e.alert.level === "danger") beep();
+            break;
+          case "demo": setDemo(e.demo); break;
           case "training_progress":
             setSession(e.session);
             if (e.session.status !== "active") { loadOdors(); loadModel(); }
@@ -142,16 +167,22 @@ function useNezStore() {
     const a = await api<AlertItem>("POST", `/api/alerts/${id}/ack`);
     setAlerts((as) => as.map((x) => (x.id === a.id ? a : x)));
   });
+  const startDemo = () => run(async () => {
+    unlockSound();
+    const d = await api<DemoStatus>("POST", "/api/demo/start");
+    setDemo(d); selectDevice(d.device_id);
+  });
+  const stopDemo = () => run(async () => setDemo(await api<DemoStatus>("POST", "/api/demo/stop")));
   const acknowledgeAll = () => run(async () => { await api("POST", "/api/alerts/ack-all"); await loadAlerts(); });
 
   return {
     token, devices, odors, alerts, detections, stats, model, health, predictions, readings, warming, session, live,
-    banner, error, selected,
+    banner, error, selected, demo,
     odor: (id: number | null | undefined) => odors.find((o) => o.id === id),
     unread: alerts.filter((a) => !a.acknowledged).length,
     setBanner, setError, selectDevice, login, logout, refreshAll, loadDetections, loadHealth, loadModel, loadOdors,
     updateDevice, calibrate, identify, saveOdor, deleteOdor, startTraining, cancelTraining, trainModel,
-    acknowledge, acknowledgeAll,
+    acknowledge, acknowledgeAll, startDemo, stopDemo,
   };
 }
 

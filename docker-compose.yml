@@ -50,10 +50,12 @@ services:
       DATABASE_URL: postgresql+psycopg://nez:${DB_PASSWORD:-nez-password}@db:5432/nez
       MQTT_HOST: mosquitto
       MODEL_PATH: /data/model.joblib
+      RESULTS_PATH: /resultats/donnees_reelles.json
     ports:
       - "8000:8000"
     volumes:
       - model-data:/data
+      - ./simulator/resultats:/resultats:ro
 
   web:
     build: ./web

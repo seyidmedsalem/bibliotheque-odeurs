@@ -63,6 +63,11 @@ bibliotheque-odeurs/
 
 La première fois, le script installe tout seul ce qui manque. Les journaux de chaque programme sont dans `.run/`.
 
+**Pour une présentation :** dans l'interface web, le bouton **▶ Mode démo (2 min)** joue toujours le même scénario
+(air propre → café → **fuite de gaz** avec alerte rouge et son → air propre), sur un appareil « Nez de démonstration ».
+La page **Résultats** montre ce que le nez obtient sur les vraies mesures UCI (réussite par odeur, matrice de confusion,
+limites). API : `POST /api/demo/start`, `POST /api/demo/stop`, `GET /api/demo`, `GET /api/results`.
+
 ---
 
 ## 1. Démarrage rapide (sans matériel, sans Docker)

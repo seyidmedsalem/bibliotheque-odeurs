@@ -13,6 +13,8 @@ import Library from "./pages/Library";
 import MapPage from "./pages/MapPage";
 import Alerts from "./pages/Alerts";
 import Devices from "./pages/Devices";
+import Results from "./pages/Results";
+import { DemoButton, DemoPanel } from "./components/DemoPanel";
 
 const NAV = [
   { to: "/", label: "Direct", icon: "〰" },
@@ -20,6 +22,7 @@ const NAV = [
   { to: "/bibliotheque", label: "Bibliothèque", icon: "❖" },
   { to: "/carte", label: "Carte", icon: "◎" },
   { to: "/alertes", label: "Alertes", icon: "◔" },
+  { to: "/resultats", label: "Résultats", icon: "▤" },
   { to: "/appareils", label: "Appareils", icon: "⚙" },
 ];
 
@@ -40,6 +43,7 @@ function Shell() {
             {n.to === "/alertes" && s.unread > 0 && <span className="badge">{s.unread}</span>}
           </NavLink>
         ))}
+        <DemoButton />
         <div className="foot">
           <div className="row" style={{ gap: 8, marginBottom: 8 }}>
             <GlowDot color={s.live ? "var(--mint)" : "var(--ember)"} size={7} />
@@ -56,9 +60,11 @@ function Shell() {
           <Route path="/carte" element={<MapPage />} />
           <Route path="/alertes" element={<Alerts />} />
           <Route path="/appareils" element={<Devices />} />
+          <Route path="/resultats" element={<Results />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>
+      <DemoPanel />
       {s.banner && (
         <div className="banner" onClick={() => s.setBanner(null)}
           style={{  boxShadow: "0 8px 30px rgba(0,0,0,0.18)" }}>

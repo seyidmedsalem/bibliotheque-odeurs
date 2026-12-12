@@ -10,11 +10,12 @@ from sqlalchemy import select
 
 from .config import settings
 from .db import SessionLocal, init_db
+from .demo import DemoRunner
 from .hub import Hub
 from .ml import OdorModel
 from .models import Odor, User
 from .processing import Processor
-from .routers import auth, detections, devices, odors, training
+from .routers import auth, demo, detections, devices, odors, training
 from .security import hash_password, user_id_from_token
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s : %(message)s")
@@ -51,9 +52,11 @@ async def lifespan(app: FastAPI):
     model = OdorModel(settings.model_path)
     hub = Hub(Processor(SessionLocal, model))
     app.state.model, app.state.hub = model, hub
+    app.state.demo = DemoRunner(hub)
     task = asyncio.create_task(hub.mqtt_loop()) if settings.mqtt_enabled else None
     log.info("Modèle %s", "chargé" if model.trained else "pas encore entraîné")
     yield
+    await app.state.demo.stop()
     if task:
         task.cancel()
 
@@ -66,7 +69,7 @@ app = FastAPI(
 )
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-for r in (auth, devices, odors, training, detections):
+for r in (auth, devices, odors, training, detections, demo):
     app.include_router(r.router)
 
 
@@ -87,7 +90,7 @@ async def ingest(device_id: str, payload: dict, request: Request, x_ingest_key: 
 
 @app.websocket("/ws")
 async def websocket(ws: WebSocket, token: str = ""):
-    """Flux temps réel : reading, prediction, detection, alert, training_progress, device, calibrated."""
+    """Flux temps réel : reading, prediction, detection, alert, training_progress, device, calibrated, demo."""
     if user_id_from_token(token) is None:
         await ws.close(code=4401)
         return

@@ -1,5 +1,9 @@
 """Configuration lue depuis les variables d'environnement (ou le fichier .env)."""
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_RACINE = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
@@ -33,6 +37,9 @@ class Settings(BaseSettings):
     mq4_danger_volts: float = 2.5
     voc_warning_index: int = 400
     rule_alert_cooldown_s: int = 300
+
+    # Résultats sur les vraies données (page « Résultats »)
+    results_path: str = str(_RACINE / "simulator" / "resultats" / "donnees_reelles.json")
 
     # Notifications Telegram (optionnel)
     telegram_bot_token: str = ""

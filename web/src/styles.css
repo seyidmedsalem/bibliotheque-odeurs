@@ -171,3 +171,19 @@ table.matrix td { width: 32px; height: 30px; text-align: center; border-radius: 
 .leaflet-control-attribution a { color: var(--gold) !important; }
 .leaflet-bar a { background: var(--card) !important; color: var(--ink) !important; border-color: var(--hair) !important; }
 @media (max-width: 860px) { .map-page { height: calc(100vh - 140px); } }
+
+/* ---------- mode démo ---------- */
+.demo-panel {
+  position: fixed; right: 20px; bottom: 20px; width: 320px; z-index: 900;
+  background: var(--card); border: 2px solid var(--hair); border-radius: 18px; padding: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18); transition: border-color 0.3s;
+}
+.demo-steps { display: flex; gap: 4px; margin-top: 12px; }
+.demo-steps > div { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
+.demo-steps > div > div { height: 100%; transition: width 0.9s linear; }
+.demo-start { margin: 8px 0; font-size: 14px; }
+@media (max-width: 860px) {
+  .demo-start { position: fixed; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); width: auto; z-index: 900;
+    border-radius: 999px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); }
+}
+@media (max-width: 860px) { .demo-panel { left: 12px; right: 12px; width: auto; bottom: calc(76px + env(safe-area-inset-bottom)); } }
