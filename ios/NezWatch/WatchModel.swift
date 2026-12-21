@@ -73,6 +73,7 @@ final class WatchModel {
         } catch NezShared.FetchError.notConnected {
             connected = NezShared.connection != nil
             problem = "Reconnectez-vous dans l'app Nez de l'iPhone."
+            WatchConnector.shared.askPhone()  // jeton expiré (7 jours) : l'iPhone a peut-être le nouveau
         } catch {
             problem = error.localizedDescription
         }
