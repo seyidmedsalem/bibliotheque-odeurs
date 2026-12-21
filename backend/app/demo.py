@@ -22,7 +22,7 @@ log = logging.getLogger(__name__)
 DEMO_ID = "nez-demo"
 DEMO_NAME = "Nez de démonstration"
 DEMO_ROOM = "Salle de démo"
-DEMO_LAT, DEMO_LON = 34.02410, -6.82290
+DEMO_LAT, DEMO_LON = 34.02410, -6.82290  # position d'exemple : Tour Hassan, Rabat
 
 # (odeur simulée, durée en secondes, titre affiché, explication affichée)
 SCENARIO = [

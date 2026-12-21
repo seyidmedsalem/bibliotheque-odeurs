@@ -583,7 +583,7 @@ UL([
   "En développement, Vite redirige l'API vers le serveur ; en production, c'est nginx.",
   "Adresse en local : http://localhost:5174 (compte de test local : `admin@nez.local`).",
 ]);
-IMG("web_carte.jpg", 15.5, "Figure 6 — Page « Carte » : carte satellite, détections par lieu et panneau du mode démo");
+IMG("web_carte.jpg", 15.5, "Figure 6 — Page « Carte » : carte satellite et détections par lieu (positions d'exemple)");
 
 // 16
 H1("16. L'application iPhone");

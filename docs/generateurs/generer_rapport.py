@@ -144,7 +144,7 @@ s += [Paragraph("3. Ce qui a été réalisé", h2),
       P("Le site <b>React / TypeScript</b> a 7 pages : direct, apprentissage, bibliothèque, carte satellite, alertes, "
         "résultats et appareils. Un <b>mode démo</b> de 2 minutes montre un café, puis une fuite de gaz."),
       pair("web_direct_pourquoi.jpg", "web_carte.jpg",
-           "Figure 2 — Site web : fuite de gaz expliquée, et carte des odeurs (données simulées)"),
+           "Figure 2 — Site web : fuite de gaz expliquée, et carte des odeurs (données simulées, positions d'exemple)"),
       Paragraph("L'application iPhone et Apple Watch", h3),
       bullets(["L'app <b>SwiftUI</b> reprend les fonctions du site. Elle est installée sur un vrai iPhone 14 Pro Max.",
                "La <b>Dynamic Island</b>, un <b>widget</b> et <b>Siri</b> donnent l'odeur sans ouvrir l'app (testés sur le "
