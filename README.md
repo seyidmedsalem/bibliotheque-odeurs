@@ -3,6 +3,12 @@
 **Nez électronique IoT** qui apprend à reconnaître, dater et cartographier les odeurs de son environnement.
 Projet de **Seyid Cheikh** · Master IDLD 2026-2027 · Internet des Objets.
 
+### Vidéo de démonstration
+
+🎬 **[Voir la démonstration (3 min 34 s)](https://raw.githubusercontent.com/seyidmedsalem/bibliotheque-odeurs/main/docs/video/Demo_Bibliotheque_Odeurs.mp4)** · [Fichier MP4 sur GitHub (31 Mo)](docs/video/Demo_Bibliotheque_Odeurs.mp4)
+
+La vidéo montre comment le site, l’iPhone et l’Apple Watch réagissent à une odeur de café puis à une fuite de gaz simulée. Elle présente aussi la carte des odeurs et les résultats obtenus sur les mesures de l’UCI.
+
 ### À lire en premier
 
 | Document | Contenu |
