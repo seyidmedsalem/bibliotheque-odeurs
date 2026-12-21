@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Rapport de remise du projet (PDF) : objectif, difficultés, réalisé, non réalisé, lien GitHub."""
+"""Rapport de remise du projet (PDF) : objectif, difficultés, réalisé, non réalisé, conclusion, lien GitHub, sources."""
 from pathlib import Path
 from reportlab.lib.colors import HexColor, white
 from reportlab.lib.enums import TA_CENTER
@@ -9,11 +9,11 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Image, KeepTogether, ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, KeepTogether, ListFlowable, ListItem, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 AUTEUR = "Seyid Cheikh"
 GITHUB = "https://github.com/seyidmedsalem/bibliotheque-odeurs"
-VIDEO = ""  # mettre ici le lien de la vidéo : une ligne sera ajoutée dans la partie 5
+VIDEO = ""  # mettre ici le lien de la vidéo : une ligne sera ajoutée dans la partie 6
 DOCS = Path(__file__).resolve().parent.parent
 OUT = str(DOCS / "pdf" / "Rapport_Projet_IoT_Bibliotheque_Odeurs.pdf")
 
@@ -46,9 +46,9 @@ def bullets(items):
                         bulletType="bullet", start="•", leftIndent=13, bulletFontSize=11)
 
 
-def table(rows, widths):
+def table(rows, widths, insecable=False):
     data = [[Paragraph(v, cellh if i == 0 else (cellb if j == 0 else cell)) for j, v in enumerate(r)] for i, r in enumerate(rows)]
-    t = Table(data, colWidths=widths, repeatRows=1)
+    t = Table(data, colWidths=widths, repeatRows=1, splitByRow=0 if insecable else 1)
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), ACCENT), ("ROWBACKGROUNDS", (0, 1), (-1, -1), [white, LIGHT]),
         ("LINEBELOW", (0, 0), (-1, -1), 0.4, LINE), ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -88,99 +88,83 @@ s = [Paragraph("La bibliothèque des odeurs", h1),
      Paragraph(f"Rapport de projet · Internet des Objets · Master IDLD 2026-2027<br/><b>{AUTEUR}</b> · Décembre 2026", sub)]
 
 # ---------------------------------------------------------------- 1. Objectif
-s += [Paragraph("1. L'objectif du projet", h2),
-      P("Le projet consiste à construire un <b>nez électronique connecté</b> : un objet qui mesure l'air, reconnaît "
-        "l'odeur présente et prévient en cas de danger, par exemple une fuite de gaz."),
-      P("Un capteur de gaz seul réagit à beaucoup de gaz à la fois et ne distingue pas les odeurs. L'idée est donc de "
-        "combiner <b>7 mesures de gaz</b>, plus la température et l'humidité. La réaction de l'ensemble forme une "
-        "« empreinte olfactive », qu'un modèle d'intelligence artificielle apprend à reconnaître."),
-      P("Le système doit pouvoir :"),
-      bullets(["<b>apprendre</b> de nouvelles odeurs et les garder dans une bibliothèque ;",
-               "<b>reconnaître</b> une odeur en temps réel, avec un pourcentage de confiance ;",
-               "<b>alerter</b> en cas de danger (gaz, brûlé, produit chimique) ;",
-               "<b>afficher</b> les résultats sur un site web et sur un iPhone, avec une carte des odeurs."]),
-      figure("architecture.png", W * 0.94, "Figure 1 — Architecture prévue du projet")]
+s += [Paragraph("1. L’objectif du projet", h2),
+      P("Si je prépare du café dans la cuisine, comment faire pour qu’un appareil reconnaisse l’odeur du café et m’indique sur mon téléphone dans quelle pièce il l’a détectée ? C’est la question que j’ai voulu étudier avec ce projet de nez électronique."),
+      P("La difficulté, c’est qu’un même capteur réagit à plusieurs gaz. J’ai donc choisi de combiner sept mesures de gaz avec la température et l’humidité. Pour chaque odeur, je regarde comment les valeurs changent par rapport à celles de l’air ambiant."),
+      P("C’est de là que vient le nom <b>« La bibliothèque des odeurs »</b>. Quand j’ajoute une odeur, je lui donne un nom et je lui associe plusieurs séries de mesures. Le modèle apprend ensuite à reconnaître les odeurs enregistrées."),
+      Paragraph("Comment fonctionne le prototype ?",h3),
+      P("J’ai prévu deux façons d’envoyer les mesures au serveur. Sur le schéma, on peut suivre le trajet depuis les capteurs à gauche ou depuis le simulateur à droite."),
+      figure("architecture.png",W*.96,"Figure 1 — Les deux chemins possibles pour envoyer les mesures au serveur"),
+      P("Pour la démonstration, j’ai utilisé le simulateur. Il envoie les mesures par HTTP et le serveur transmet les résultats au site et à l’application. Je peux ainsi suivre une odeur sur les deux écrans et vérifier qu’une alerte apparaît au bon moment."),
+      P("Je n’ai pas encore assemblé la carte ESP32-S3 et les capteurs. La partie du schéma qui passe par MQTT reste donc à tester avec le matériel."),PageBreak()]
 
-# ---------------------------------------------------------------- 2. Difficultés
-s += [Paragraph("2. Les difficultés rencontrées", h2),
-      table([["Difficulté", "Pourquoi c'était un problème", "Solution ou état"],
-             ["Pas de matériel monté", "Sans capteurs branchés, impossible de recevoir des mesures.",
-              "Un simulateur imite les capteurs : bruit, dérive, humidité, montée progressive de l'odeur."],
-             ["Données simulées trop faciles", "Le modèle atteint environ 100 %, un score qui ne dit rien de la réalité.",
-              "Test sur un jeu de données public (UCI) mesuré avec de vrais capteurs."],
-             ["Banane et vin confondus", "Les deux dégagent de l'éthanol : 5 bananes sur 10 sont prises pour du vin.",
-              "Non résolu. Il faudrait plus de données et des capteurs plus précis."],
-             ["Capteurs sensibles à l'air ambiant", "La température, l'humidité et l'usure changent les valeurs brutes.",
-              "Le système compare toujours à une référence d'air propre, ajustée peu à peu."],
-             ["Réponses difficiles à comprendre", "« Café, 92 % » n'explique pas pourquoi.",
-              "Ajout de « Pourquoi cette odeur ? », qui montre les capteurs responsables."],
-             ["Limites du compte Apple gratuit",
-              "Le partage de données habituel entre l'app et le widget est refusé, et l'app expire après 7 jours.",
-              "Partage par le trousseau sécurisé (Keychain). La réinstallation reste nécessaire."],
-             ["Mise à jour en arrière-plan", "iOS met l'app en pause environ 30 s après sa fermeture.",
-              "Rafraîchissement du widget toutes les 15 min environ. Le vrai direct demande un compte payant."],
-             ["Vraie Apple Watch", "Xcode n'a pas détecté la montre.",
-              "Non résolu. L'app a été testée sur le simulateur."]],
-            [38 * mm, 66 * mm, W - 104 * mm])]
+# ---------------------------------------------------------------- 2. Difficultés et réalisation
+s += [Paragraph("2. Les difficultés rencontrées",h2),
+      table([["Difficulté","Ce que j’ai constaté","Comment j’ai procédé"],
+             ["Absence de matériel","Je n’avais pas de mesures à envoyer au serveur.","J’ai simulé le bruit, la dérive et l’arrivée progressive d’une odeur."],
+             ["Simulation trop simple","Le modèle reconnaissait presque toutes les odeurs simulées.","J’ai refait le test avec des mesures réelles publiées par l’UCI [1]."],
+             ["Banane et vin","Sur dix essais avec la banane, le modèle a répondu « vin » cinq fois.","Je n’ai pas pu déterminer la cause de cette confusion."],
+             ["Variations de l’air","Les valeurs changent aussi avec la température et l’humidité.","Je compare les mesures à une référence d’air propre qui évolue peu à peu."],
+             ["Lecture du résultat","Avec « Café, 92 % », je ne voyais pas quels signaux avaient changé.","J’ai ajouté la rubrique « Pourquoi cette odeur ? » sur la page du direct."],
+             ["Partage avec le widget","Avec mon compte Apple gratuit, le partage prévu ne fonctionnait pas.","J’ai utilisé le trousseau iOS (Keychain) pour partager les données."],
+             ["Arrière-plan","iOS peut suspendre l’application en arrière-plan sans délai fixe.","Le widget demande une mise à jour après 15 minutes. iOS décide du moment [2]."],
+             ["Apple Watch","Xcode ne détectait pas la montre.","J’ai fait les essais sur le simulateur de montre."]],[38*mm,66*mm,W-104*mm]),
+      Paragraph("3. Ce que j’ai réalisé",h2),Paragraph("Le serveur et la reconnaissance des odeurs",h3),
+      P("J’ai utilisé FastAPI pour recevoir et enregistrer les mesures. Le serveur analyse les dix dernières mesures et refait le calcul toutes les cinq nouvelles mesures. Il en tire 23 valeurs que le modèle Random Forest utilise pour proposer une odeur."),
+      P("En dessous de 70 % de confiance, le site affiche « Odeur inconnue ». Pour l’alerte au gaz, j’ai aussi prévu une règle indépendante du modèle qui vérifie si la tension du capteur MQ-4 dépasse un seuil. Les cinq tests automatiques du serveur passent."),
+      Paragraph("Les résultats sur des mesures réelles",h3),
+      P("Sur les 100 enregistrements de l’UCI [1], j’en ai réservé 70 à l’apprentissage. Seuls 65 ont fourni des données exploitables. J’ai gardé les 30 autres pour le test. Les capteurs utilisés par l’UCI sont différents de ceux que j’ai prévus pour le montage."),
+      table([["Odeur","Réponses correctes","Taux de réussite"],["Air ambiant","8 sur 9","89 %"],["Vin","9 sur 11","82 %"],["Banane","2 sur 10","20 %"],["Total","19 sur 30","63 %"]],[60*mm,55*mm,W-115*mm],insecable=True),PageBreak()]
+s += [Paragraph("Comment j’ai calculé les 63 %",h3),
+      P("Pour chaque enregistrement, j’ai pris 40 petits groupes de mesures, appelés fenêtres. Le modèle donne une réponse par fenêtre et je retiens celle qui revient le plus souvent. Cela donne une seule réponse par enregistrement, donc 30 réponses au total."),
+      P("Dans ce test, le modèle doit choisir entre l’air ambiant, le vin et la banane. En direct, il peut aussi répondre « Odeur inconnue ». Le score de 63 % concerne uniquement ce test. Il ne permet pas de savoir si le prototype détecterait une fuite de gaz."),
+      Paragraph("Le site web",h3),
+      P("Sur le site que j’ai développé avec React et TypeScript, la démo dure deux minutes. Je commence par l’air ambiant, puis je simule un café. Après un retour à l’air ambiant, je déclenche une fuite de gaz simulée. On voit l’alerte sur la première capture."),
+      figure("web_direct_pourquoi.jpg",W*.78,"Figure 2 — L’alerte et le détail des mesures sur la page « Direct »"),
+      figure("web_carte.jpg",W*.78,"Figure 3 — La carte des appareils avec des positions d’exemple et des mesures simulées"),PageBreak()]
+s += [Paragraph("L’application iPhone et Apple Watch",h3),
+      P("J’ai installé l’application SwiftUI sur un iPhone 14 Pro Max. Pour le widget, la Dynamic Island et Siri, j’ai fait les essais sur le simulateur d’iPhone."),
+      P("Sur la montre, j’ai choisi de garder surtout le nom de la pièce et l’odeur détectée. En cas d’alerte, l’écran devient rouge. La capture de droite montre les deux affichages que j’ai testés sur le simulateur Apple Watch."),
+      pair("ios_widget_danger.png","watch_cafe_danger.png","Figure 4 — Le widget de l’iPhone et les deux écrans de la montre sur simulateur"),
+      Paragraph("4. Ce que je n’ai pas encore réalisé",h2),
+      table([["Élément","Ce qu’il me reste à faire"],
+             ["Montage des capteurs","Brancher les capteurs sur l’ESP32-S3 et vérifier les mesures de chacun dans l’air ambiant."],
+             ["Programme de la carte","Exécuter sur la carte le programme C++ que j’ai préparé et comparer les valeurs lues aux valeurs reçues par le serveur."],
+             ["Communication MQTT","Tester l’envoi des mesures de la carte au serveur avec Mosquitto. Pour le moment, le simulateur utilise HTTP."],
+             ["Déploiement avec Docker","Lancer ensemble Mosquitto, PostgreSQL, le serveur et le site. Pour les tests locaux, j’ai utilisé SQLite."],
+             ["Mes propres enregistrements","Recueillir plusieurs séries de mesures pour chaque odeur avec les capteurs du montage."],
+             ["Apple Watch","Résoudre le problème de détection dans Xcode et refaire les essais sur la montre physique."],
+             ["Alertes sur l’iPhone","Programmer les notifications envoyées par le serveur pour recevoir une alerte même quand l’application est fermée."],
+             ["Accès à distance","Configurer HTTPS et la gestion des accès avant toute mise en ligne. Pour l’instant, j’utilise un seul compte sur le réseau local."]],[56*mm,W-56*mm]),PageBreak()]
 
-# ---------------------------------------------------------------- 3. Réalisé
-s += [Paragraph("3. Ce qui a été réalisé", h2),
-      Paragraph("Le serveur et l'intelligence artificielle", h3),
-      bullets(["Un serveur <b>Python (FastAPI)</b> reçoit les mesures, les enregistre et envoie les résultats en direct "
-               "aux écrans (WebSocket).",
-               "Toutes les 5 mesures, il calcule une empreinte de <b>23 nombres</b> ; un modèle <b>Random Forest</b> donne "
-               "l'odeur. Sous 70 % de confiance, il répond « Odeur inconnue ».",
-               "Une règle de sécurité indépendante de l'IA déclenche une alerte si le méthane est trop haut.",
-               "L'accès est protégé par un compte. <b>5 tests automatiques</b> vérifient le serveur et passent tous."]),
-      Paragraph("Le test sur de vraies mesures", h3),
-      P("Le modèle a appris sur 70 enregistrements réels du jeu UCI « Gas sensors for home activity monitoring » "
-        "(Huerta et al., 2016), puis il a été testé sur 30 autres, jamais vus."),
-      table([["Odeur", "Bien reconnus", "Réussite"],
-             ["Air ambiant", "8 sur 9", "89 %"], ["Vin", "9 sur 11", "82 %"],
-             ["Banane (« Fruit trop mûr »)", "2 sur 10", "20 %"],
-             ["Total", "19 sur 30", "<b>63 %</b> (au hasard : 33 %)"]], [60 * mm, 50 * mm, W - 110 * mm]),
-      Spacer(1, 6),
-      Paragraph("Le site web", h3),
-      P("Le site <b>React / TypeScript</b> a 7 pages : direct, apprentissage, bibliothèque, carte satellite, alertes, "
-        "résultats et appareils. Un <b>mode démo</b> de 2 minutes montre un café, puis une fuite de gaz."),
-      pair("web_direct_pourquoi.jpg", "web_carte.jpg",
-           "Figure 2 — Site web : fuite de gaz expliquée, et carte des odeurs (données simulées, positions d'exemple)"),
-      Paragraph("L'application iPhone et Apple Watch", h3),
-      bullets(["L'app <b>SwiftUI</b> reprend les fonctions du site. Elle est installée sur un vrai iPhone 14 Pro Max.",
-               "La <b>Dynamic Island</b>, un <b>widget</b> et <b>Siri</b> donnent l'odeur sans ouvrir l'app (testés sur le "
-               "simulateur d'iPhone).",
-               "Une app <b>Apple Watch</b> montre l'odeur de chaque pièce et affiche une alerte rouge (testée sur le "
-               "simulateur de montre)."]),
-      pair("ios_widget_danger.png", "watch_cafe_danger.png",
-           "Figure 3 — Alerte gaz sur l'iPhone, et app Apple Watch (simulateurs)")]
+# ---------------------------------------------------------------- 5. Conclusion
+s += [Paragraph("5. Conclusion",h2),
+      P("Avec le simulateur, je peux suivre une mesure depuis son arrivée sur le serveur jusqu’à l’affichage de l’alerte sur le téléphone. C’est ce que je montre dans la vidéo avec le café et la fuite de gaz simulée."),
+      P("Pour juger la reconnaissance des odeurs, le résultat le plus parlant est celui de la banane. Sur dix enregistrements, le modèle a répondu cinq fois « vin », trois fois « air ambiant » et seulement deux fois « banane ». En regardant uniquement le score global de 63 %, je n’aurais pas vu cette difficulté."),
+      P("Une fois le montage terminé, je voudrais reprendre l’exemple du café. Je commencerai par mesurer l’air de la cuisine avant de préparer le café, puis je laisserai les capteurs enregistrer pendant la préparation. Je répéterai l’essai plusieurs jours de suite."),
+      P("Je garderai les mesures de certaines journées pour le test, sans les utiliser pendant l’apprentissage. Je pourrai alors vérifier si le modèle reconnaît encore le café un autre jour et combien de temps il met à le détecter."),
+      P("<b>Le prototype ne remplace pas un détecteur de gaz certifié.</b>")]
 
-# ---------------------------------------------------------------- 4. Non réalisé
-s += [Paragraph("4. Ce qui n'a pas été réalisé", h2),
-      table([["Élément", "État actuel"],
-             ["Montage du matériel", "Les capteurs et l'ESP32 n'ont pas été assemblés. Toutes les démonstrations utilisent "
-              "le simulateur."],
-             ["Programme de l'ESP32", "Le code C++ est écrit, mais il n'a jamais été exécuté sur une vraie carte."],
-             ["Communication MQTT réelle", "Elle est codée des deux côtés, mais pas testée avec un broker. Le simulateur "
-              "envoie ses mesures en HTTP."],
-             ["Déploiement Docker", "La configuration (Mosquitto, PostgreSQL, serveur, site) est écrite, mais elle n'a pas "
-              "été lancée. Les tests utilisent SQLite."],
-             ["Apprentissage de nos propres odeurs", "Il demande le matériel : environ 30 à 50 échantillons par odeur."],
-             ["Installation sur une vraie montre", "Bloquée par la détection de la montre dans Xcode."],
-             ["Notifications app fermée", "Elles demandent un compte développeur Apple payant."],
-             ["Mise en ligne sécurisée", "Le projet fonctionne sur le réseau local, sans HTTPS et avec un seul compte "
-              "utilisateur."]],
-            [56 * mm, W - 56 * mm]),
-      Spacer(1, 6),
-      P("La prochaine étape est le montage des capteurs, puis l'apprentissage de vraies odeurs. "
-        "Ce système ne remplace pas un détecteur de gaz certifié.")]
-
-# ---------------------------------------------------------------- 5. Liens
-liens = [Paragraph("5. Le lien GitHub", h2),
-         P(f"Code source et documentation :<br/><link href='{GITHUB}' color='#5856D6'><u>{GITHUB}</u></link>")]
+# ---------------------------------------------------------------- 6. Liens
+liens = [Paragraph("6. Le lien GitHub", h2),
+         P(f"Le code et la documentation sont disponibles sur GitHub.<br/><link href='{GITHUB}' color='#5856D6'><u>{GITHUB}</u></link>")]
 if VIDEO:
     liens.append(P(f"Vidéo de démonstration :<br/><link href='{VIDEO}' color='#5856D6'><u>{VIDEO}</u></link>"))
-liens.append(P("Pour lancer le projet sans matériel : <b>./scripts/lancer.sh</b>, puis ouvrir http://localhost:5174."))
+liens.append(P("Pour essayer la démo sans matériel, lancez <b>./scripts/lancer.sh</b>, puis ouvrez http://localhost:5174."))
 s += [KeepTogether(liens)]
+
+# ---------------------------------------------------------------- Sources
+def source(n, texte, url, nom):
+    return Paragraph(f"[{n}] {texte} <link href='{url}' color='#5856D6'><u>{nom}</u></link>", ref)
+
+
+ref = ParagraphStyle("ref", parent=body, fontSize=9.3, leading=13, spaceAfter=3, leftIndent=16, firstLineIndent=-16)
+s += [KeepTogether([
+    Paragraph("Sources", h2),
+    source(1, "Huerta, F. et Huerta, R. (2016). <i>Gas sensors for home activity monitoring</i>. UCI Machine Learning "
+              "Repository. Licence CC BY 4.0.", "https://doi.org/10.24432/C5BS4F", "doi.org/10.24432/C5BS4F"),
+    source(2, "Apple Developer. Documentation WidgetKit.",
+           "https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date", "Keeping a widget up to date")])]
 
 SimpleDocTemplate(OUT, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm, bottomMargin=20 * mm,
                   title="La bibliothèque des odeurs - Rapport de projet IoT", author=AUTEUR).build(

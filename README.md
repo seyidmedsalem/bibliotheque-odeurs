@@ -7,7 +7,7 @@ Projet de **Seyid Cheikh** · Master IDLD 2026-2027 · Internet des Objets.
 
 | Document | Contenu |
 |---|---|
-| 📄 **[Rapport de projet (PDF, 4 pages)](docs/pdf/Rapport_Projet_IoT_Bibliotheque_Odeurs.pdf)** | Objectif, difficultés, ce qui est réalisé et ce qui ne l'est pas |
+| 📄 **[Rapport de projet (PDF, 5 pages)](docs/pdf/Rapport_Projet_IoT_Bibliotheque_Odeurs.pdf)** | Objectif, difficultés, ce qui est réalisé et ce qui ne l'est pas |
 | [Documentation complète](docs/DOCUMENTATION.md) ([version Word illustrée](docs/Documentation_Bibliotheque_des_odeurs.docx)) | Chaque partie du projet expliquée |
 | [Présentation (PDF)](docs/pdf/Presentation_Bibliotheque_Odeurs_IoT.pdf) · [Description en 2 pages (PDF)](docs/pdf/Description_Projet_Bibliotheque_Odeurs.pdf) | Le projet en bref |
 
