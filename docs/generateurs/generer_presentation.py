@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.fonts import addMapping
 
 AUTEUR = "Seyid Cheikh"
-DATE = "Novembre 2026"
+DATE = "Décembre 2026"
 # Le PDF est écrit dans docs/pdf/, quel que soit le dossier d'où on lance le script.
 OUT = str(Path(__file__).resolve().parent.parent / "pdf" / "Presentation_Bibliotheque_Odeurs_IoT.pdf")
 W, H = 960, 540
@@ -324,7 +324,7 @@ c.setFont("AvI", 9)
 c.drawString(582, 210, "stockage")
 para("<b>Flux :</b> les capteurs mesurent l'air, l'ESP32 publie les mesures en JSON via MQTT, "
      "le backend les stocke, calcule l'empreinte, prédit l'odeur puis pousse le résultat en temps réel "
-     "vers l'<b>app iPhone</b> et l'<b>interface web</b>. Tout le serveur tourne dans <b>Docker Compose</b>.", 48, 175, 400, small)
+     "vers l'<b>app iPhone</b> et l'<b>interface web</b>. Une configuration <b>Docker Compose</b> est prévue pour le serveur.", 48, 175, 400, small)
 
 # ================================================================== 05 Matériel numérique
 slide(5, "Hardware · le cerveau", "Microcontrôleur & capteurs", MINT)
@@ -421,10 +421,10 @@ table([["Rôle", "Technologie", "Pourquoi"],
        ["Base de données", "PostgreSQL", "Fiable, standard, gratuit"],
        ["Séries temporelles", "TimescaleDB", "Des millions de mesures, stockées efficacement"],
        ["Géolocalisation", "PostGIS", "Requêtes géographiques pour la carte olfactive"],
-       ["Accès aux données", "SQLAlchemy + Alembic", "ORM et migrations"],
+       ["Accès aux données", "SQLAlchemy", "ORM Python"],
        ["Temps réel", "WebSocket", "Pousse les détections au navigateur"],
        ["Sécurité", "JWT + bcrypt", "Comptes et accès protégés"],
-       ["Alertes", "Web push · Telegram · e-mail", "Prévenir partout"]],
+       ["Alertes", "WebSocket · Telegram (option)", "Prévenir tout de suite"]],
       48, H - 135, [160, 220, 484], LILAC)
 para("<font color='#A98BFF'><b>Données :</b></font> appareils · mesures · échantillons étiquetés · "
      "odeurs · détections (odeur, confiance, date, position) · alertes · utilisateurs",
@@ -451,7 +451,7 @@ for i, (t, d, col) in enumerate(steps):
     c.drawString(x + 46, H - 180, t)
     para(d, x + 46, H - 188, 140, ParagraphStyle("z", parent=small, fontSize=9.5, leading=12.5))
 card(48, H - 260, 420, 215, "Outils", [
-    "<b>NumPy · Pandas</b> : préparation des données",
+    "<b>NumPy</b> : préparation des données",
     "<b>scikit-learn</b> : entraînement, validation croisée",
     "<b>joblib</b> : sauvegarde du modèle",
     "<b>Edge Impulse / TFLite Micro</b> : modèle sur l'ESP32",
@@ -509,7 +509,7 @@ para("Mêmes données et même temps réel que l'app iPhone : les deux interface
      "parlent à la même API.", 48, H - 155 - h, 350, small)
 tiles([("Mêmes pages", "Direct, Apprendre, Bibliothèque, Carte, Alertes, Appareils", MINT),
        ("Ordinateur et mobile", "Menu latéral, ou barre en bas sur téléphone", GOLD),
-       ("Même style", "Parfumerie nocturne, comme la présentation", LILAC),
+       ("Même style", "Simple et clair, comme l'app iPhone", LILAC),
        ("En production", "Docker + nginx sur le port 8080", ROSE)])
 
 # ================================================================== 13 Carte réelle
@@ -584,11 +584,11 @@ card(492, H - 140, 420, 230, "Sécurité", [
 
 # ================================================================== 14 Plan
 slide(16, "Où en est le projet", "Plan de réalisation", MINT)
-phases = [("Firmware ESP32", "Capteurs, MQTT, mode apprentissage", MINT, "Écrit · à tester"),
-          ("Backend", "MQTT, base, API REST, WebSocket", LILAC, "Terminé · testé"),
+phases = [("Firmware ESP32", "Capteurs, MQTT ; montage à faire", MINT, "Écrit · à tester"),
+          ("Backend", "Base, API REST, WebSocket", LILAC, "Terminé · testé"),
           ("Machine learning", "Collecte, entraînement, prédiction", GOLD, "Terminé · testé"),
-          ("Interfaces", "App iPhone et site web", ROSE, "Terminé · sur l'iPhone"),
-          ("Déploiement", "Docker, documentation, GitHub", SKY, "Terminé · publié"),
+          ("Interfaces", "Site web, iPhone, Apple Watch", ROSE, "Terminé · testé"),
+          ("Déploiement", "Docker Compose, Mosquitto, nginx", SKY, "Écrit · à tester"),
           ("Bonus TinyML", "Modèle exécuté sur l'ESP32", EMBER, "À venir")]
 # courbe ondulée façon trace d'odeur
 c.saveState()

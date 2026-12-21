@@ -122,16 +122,16 @@ s += [KeepTogether([
     table([["Étape", "Contenu", "État"],
            ["1. Étude et choix", "Choix des capteurs, de l'architecture et des outils ; présentation du projet",
             "<font color='#248A3D'><b>Terminé</b></font>"],
-           ["2. Serveur et données", "API, réception MQTT, base de données, temps réel (WebSocket), sécurité",
+           ["2. Serveur et données", "API, base de données, temps réel (WebSocket), sécurité ; réception MQTT écrite, pas encore testée avec un broker",
             "<font color='#248A3D'><b>Terminé et testé</b></font>"],
            ["3. Machine learning", "Empreinte olfactive, apprentissage des odeurs, Random Forest, validation croisée",
             "<font color='#248A3D'><b>Terminé et testé</b></font>"],
            ["4. Simulateur", "Faux capteurs réalistes pour tester sans matériel (bruit, dérive, montée des odeurs)",
             "<font color='#248A3D'><b>Terminé</b></font>"],
-           ["5. Applications", "App iPhone (SwiftUI) et site web : direct, apprentissage, bibliothèque, carte réelle, alertes",
+           ["5. Applications", "App iPhone, app Apple Watch et site web : direct, apprentissage, bibliothèque, carte réelle, alertes",
             "<font color='#248A3D'><b>Terminé</b></font>"],
            ["6. Matériel", "Montage des capteurs sur l'ESP32, rodage, enregistrement de vraies odeurs",
-            "<font color='#C93400'><b>En cours</b></font>"],
+            "<font color='#C93400'><b>Pas encore réalisé</b></font>"],
            ["7. Améliorations", "Modèle exécuté directement sur l'ESP32 (TinyML), notifications, hébergement en ligne",
             "À venir"]],
           [32 * mm, W - 32 * mm - 30 * mm, 30 * mm]),
@@ -159,8 +159,8 @@ s += [Paragraph("5. Résultats actuels", h2),
       Paragraph("Le logiciel complet fonctionne avec le simulateur : 7 odeurs apprises (air ambiant, café, pain brûlé, "
                 "poubelle, fruit trop mûr, fuite de gaz, produit chimique), reconnaissance en temps réel, carte satellite "
                 "réelle, alertes, et tests automatiques qui passent. La précision mesurée sur les données simulées est très "
-                "élevée, car les odeurs simulées sont nettes ; avec de vrais capteurs, il faudra 30 à 50 échantillons par "
-                "odeur et elle sera plus basse. La prochaine étape est le montage du matériel et l'apprentissage de vraies "
+                "élevée, car les odeurs simulées sont nettes. Sur de vraies mesures publiques (jeu UCI, 3 odeurs), le modèle "
+                "reconnaît 63 % des enregistrements jamais vus (33 % au hasard). La prochaine étape est le montage du matériel et l'apprentissage de vraies "
                 "odeurs.", body)]
 
 doc.build(s, onFirstPage=footer, onLaterPages=footer)

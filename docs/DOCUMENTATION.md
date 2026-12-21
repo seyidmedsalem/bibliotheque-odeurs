@@ -124,27 +124,30 @@ bibliotheque-odeurs/
 │   ├── requirements.txt   Bibliothèques Python
 │   └── Dockerfile
 ├── simulator/simulate.py  Faux nez électronique pour tester sans matériel
-├── ios/                   App iPhone (Xcode)
+├── ios/                   Apps iPhone et Apple Watch (Xcode)
 │   ├── NezApp.xcodeproj
-│   └── NezApp/
-│       ├── NezApp.swift   Point d'entrée, onglets, bandeau d'alerte
-│       ├── Core/          Thème, modèles, client API, WebSocket, GPS, état global
-│       └── Views/         Écrans (Direct, Apprendre, Bibliothèque, Carte, Alertes, Réglages)
+│   ├── NezApp/
+│   │   ├── NezApp.swift   Point d'entrée, onglets, bandeau d'alerte
+│   │   ├── Core/          Thème, modèles, client API, WebSocket, GPS, état global
+│   │   └── Views/         Écrans (Direct, Apprendre, Bibliothèque, Carte, Alertes, Réglages)
+│   ├── NezWidgets/        Widget et Dynamic Island
+│   ├── NezWatch/          App Apple Watch
+│   └── NezWatchWidgets/   Complication du cadran
 ├── web/                   Interface web
 │   ├── src/
 │   │   ├── main.tsx       Point d'entrée, menu, routes
 │   │   ├── api.ts         Types et appels à l'API
 │   │   ├── store.tsx      État global + WebSocket
-│   │   ├── styles.css     Style « parfumerie nocturne »
+│   │   ├── styles.css     Style Apple, clair et sombre
 │   │   ├── components/ui.tsx   Radar, anneau de confiance, cartes…
-│   │   └── pages/         Pages (Login, Dashboard, Learn, Library, MapPage, Alerts, Devices)
+│   │   └── pages/         Pages (Login, Dashboard, Learn, Library, MapPage, Alerts, Results, Devices)
 │   ├── nginx.conf, Dockerfile
 ├── mosquitto/config/mosquitto.conf
 ├── docker-compose.yml     Lance tout le serveur
 ├── .env.example           Mots de passe et réglages (à copier en .env)
 ├── .vscode/               Configuration VS Code (lancement, tâches, extensions)
 ├── scripts/               lancer.sh · arreter.sh · tester.sh
-└── docs/                  Cette documentation, pdf/ (présentation, description) et generateurs/
+└── docs/                  Cette documentation, pdf/ (rapport, présentation, description), images/ et generateurs/
 ```
 
 ---
@@ -636,7 +639,7 @@ cd web && npm install && npm run dev     # http://localhost:5173
 | `src/main.tsx` | Point d'entrée : menu latéral (barre du bas sur mobile), routes, bandeaux |
 | `src/api.ts` | Types TypeScript des données, fonction `api()` (jeton, erreurs), dates relatives |
 | `src/store.tsx` | État global (contexte React) : données, WebSocket avec reconnexion, actions |
-| `src/styles.css` | Style « parfumerie nocturne », responsive |
+| `src/styles.css` | Style Apple clair et sombre, responsive |
 | `src/components/ui.tsx` | Radar SVG, anneau de confiance, barres, tuiles, fenêtres, sélecteur d'appareil |
 | `src/pages/Login.tsx` | Connexion |
 | `src/pages/Dashboard.tsx` | Direct : odeur, probabilités, radar, courbe (Recharts), détections sur 24 h |

@@ -1,9 +1,26 @@
 # 👃 La bibliothèque des odeurs
 
 **Nez électronique IoT** qui apprend à reconnaître, dater et cartographier les odeurs de son environnement.
-Projet de **Seyid Cheikh**.
+Projet de **Seyid Cheikh** · Master IDLD 2026-2027 · Internet des Objets.
 
-📖 **Documentation complète : [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md)** · Présentation : [docs/pdf/Presentation_Bibliotheque_Odeurs_IoT.pdf](docs/pdf/Presentation_Bibliotheque_Odeurs_IoT.pdf)
+### À lire en premier
+
+| Document | Contenu |
+|---|---|
+| 📄 **[Rapport de projet (PDF, 4 pages)](docs/pdf/Rapport_Projet_IoT_Bibliotheque_Odeurs.pdf)** | Objectif, difficultés, ce qui est réalisé et ce qui ne l'est pas |
+| [Documentation complète](docs/DOCUMENTATION.md) ([version Word illustrée](docs/Documentation_Bibliotheque_des_odeurs.docx)) | Chaque partie du projet expliquée |
+| [Présentation (PDF)](docs/pdf/Presentation_Bibliotheque_Odeurs_IoT.pdf) · [Description en 2 pages (PDF)](docs/pdf/Description_Projet_Bibliotheque_Odeurs.pdf) | Le projet en bref |
+
+### Où en est le projet
+
+| Partie | État |
+|---|---|
+| Serveur, IA, simulateur, site web, app iPhone | ✅ Réalisé et testé |
+| App Apple Watch | ✅ Réalisée, testée sur le simulateur Apple Watch |
+| Programme de l'ESP32, MQTT, Docker | 📝 Écrits, pas encore testés en réel |
+| Montage des capteurs et de l'ESP32 | ⏳ Pas encore réalisé : les mesures de la démo sont **simulées** |
+
+![Le site web pendant la démo : fuite de gaz détectée](docs/images/web_direct_pourquoi.jpg)
 
 ```
 [Capteurs gaz + T/H] → [ESP32-S3] ──Wi-Fi / MQTT──> [Mosquitto]
@@ -12,7 +29,7 @@ Projet de **Seyid Cheikh**.
                                            │                        │
                           [PostgreSQL + TimescaleDB + PostGIS]   [WebSocket]
                                                                     │
-                                       [App iOS SwiftUI]   [Interface web React]
+                                       [Apps iPhone et Watch]   [Interface web React]
 ```
 
 | Dossier | Contenu | Outil |
@@ -20,7 +37,7 @@ Projet de **Seyid Cheikh**.
 | `firmware/` | Programme de l'ESP32 (C++ / Arduino) | VS Code + PlatformIO |
 | `backend/` | API REST, MQTT, WebSocket, machine learning (Python) | VS Code |
 | `simulator/` | Faux capteurs pour tout tester sans matériel | VS Code |
-| `ios/` | Application iPhone / iPad en SwiftUI | Xcode |
+| `ios/` | Applications iPhone / iPad et Apple Watch en SwiftUI | Xcode |
 | `web/` | Interface web (React + Vite + TypeScript) | VS Code |
 | `mosquitto/` | Configuration du broker MQTT | Docker |
 | `scripts/` | Tout lancer / arrêter / tester en une commande | Terminal |
@@ -38,8 +55,11 @@ bibliotheque-odeurs/
 │   └── src/
 │       ├── pages/      Une page par écran (Direct, Carte, Alertes…)
 │       └── components/ Éléments réutilisés (cartes, jauges…)
-├── ios/                Application iPhone (SwiftUI)
-│   └── NezApp/Views/   Un fichier par écran
+├── ios/                Applications Apple (SwiftUI)
+│   ├── NezApp/         App iPhone (Views/ : un fichier par écran)
+│   ├── NezWidgets/     Widget et Dynamic Island
+│   ├── NezWatch/       App Apple Watch
+│   └── NezWatchWidgets/ Complication du cadran
 ├── firmware/           Programme de l'ESP32
 ├── simulator/          Faux nez + rejeu des vraies données UCI
 │   └── resultats/      Résultats mesurés sur les vraies données
@@ -47,8 +67,9 @@ bibliotheque-odeurs/
 ├── scripts/            lancer.sh · arreter.sh · tester.sh
 └── docs/
     ├── DOCUMENTATION.md
-    ├── pdf/            Présentation + description pour la professeure
-    └── generateurs/    Scripts Python qui créent les PDF
+    ├── pdf/            Rapport, présentation et description
+    ├── images/         Captures d'écran
+    └── generateurs/    Scripts qui créent les PDF et le document Word
 ```
 
 ---
@@ -101,7 +122,7 @@ npm run dev
 ```
 
 Ouvre http://localhost:5173 (ou `http://IP-du-Mac:5173` depuis un autre appareil du Wi-Fi).
-Pages : **Direct** (odeur reconnue, probabilités, radar, courbes, détections sur 24 h) · **Apprendre** (enregistrement, entraînement, matrice de confusion) · **Bibliothèque** · **Carte** satellite réelle (Esri) ou plan (CARTO / OpenStreetMap), avec placement des appareils par clic ou par géolocalisation du navigateur · **Alertes** · **Appareils**.
+Pages : **Direct** (odeur reconnue, probabilités, radar, courbes, détections sur 24 h) · **Apprendre** (enregistrement, entraînement, matrice de confusion) · **Bibliothèque** · **Carte** satellite réelle (Esri) ou plan (CARTO / OpenStreetMap), avec placement des appareils par clic ou par géolocalisation du navigateur · **Alertes** · **Résultats** · **Appareils**.
 
 > La géolocalisation du navigateur ne fonctionne qu'en `https` ou sur `localhost`. Sur une adresse IP en `http`, place les appareils en cliquant sur la carte.
 
